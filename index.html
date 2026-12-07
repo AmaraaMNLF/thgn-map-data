@@ -1,0 +1,1720 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ХЗ газар зүйн байршил</title>
+<style>
+/* VOICE work: a planning map for the PA team and donors, in the same dress as the 3-layer entry-point map
+   IDEA the location sheet of 43 administrations: numbered pins, the 7 focal places called out in two groups
+   PICTURE full-height map at left (state, aimag, soum borders, tourism zones, PA polygons), sidebar at right with layers, key, list
+   COLOUR pale green land; orange = donor-selected, blue = benchmark PAs, dark green pins for the rest; aqua hatch for tourism zones
+   TYPE Arial throughout, as the 3-layer map; LAYOUT 400px sidebar at right, stacked under the map below 860px */
+:root{color-scheme:light dark;
+--bg:light-dark(#fbfbfb,#151816);--panel:light-dark(#ffffff,#1c201e);--ink:light-dark(#222222,#e9ece9);--ink2:light-dark(#5f6661,#aab3ad);
+--navy:light-dark(#1f3864,#a9c1ec);--navybg:light-dark(#1f3864,#22365a);--line:light-dark(#dde2e8,#2c3330);--line2:light-dark(#cfd6e2,#3c4541);
+--boxbg:light-dark(#eef3fb,#1d2633);--hov:light-dark(#e3edf8,#223044);
+--sea:light-dark(#e2e7ea,#0d1011);--land:light-dark(#eef2e2,#1d221e);
+--pa:light-dark(#d2dcc2,#2e3a31);--pa2:light-dark(#a9ba9f,#4b5f50);--pan:light-dark(#e2e7d6,#262c27);--pa-ln:light-dark(#a3b096,#4c5b4f);
+--ln-s:light-dark(#a2aa9d,#566058);--ln-a:light-dark(#545d55,#a4ada7);--ln-b:light-dark(#1d221f,#e1e6e2);--band:light-dark(#cbd4c1,#323b34);
+--don:light-dark(#eb6834,#d95926);--ben:light-dark(#2a78d6,#3987e5);--odot:light-dark(#2f5a49,#4f7a68);--zone:light-dark(#1baf7a,#199e70);
+--can:light-dark(#1baf7a,#199e70);--can-ink:#062b1d;--acc:light-dark(#2f5a49,#58645f);
+/* dataviz лавлах категори палитр (тогтсон дараалал): Layer 2 — хөрш захиргааг ялгах 8 өнгө, Layer 5 — 6 ландшафт */
+--k0:light-dark(#2a78d6,#3987e5);--k1:light-dark(#eb6834,#d95926);--k2:light-dark(#1baf7a,#199e70);--k3:light-dark(#eda100,#c98500);
+/* ТХГН-ийн ангилал (2026-11-25 ангиллын зургийн баталгаажсан өнгө): c1 ДЦГ, c2 БЦГ, c3 БНГ, c4 ДГ */
+--c1:light-dark(#117555,#22876b);--c2:light-dark(#b7bd27,#919f26);--c3:light-dark(#ae8523,#a2650a);--c4:light-dark(#563f8a,#625190);
+--k4:light-dark(#e87ba4,#d55181);--k5:light-dark(#008300,#0ca30c);--k6:light-dark(#6250d6,#9085e9);--k7:light-dark(#e34948,#e66767);
+--l1:var(--k0);--l2:var(--k1);--l3:var(--k2);--l4:var(--k3);--l5:var(--k4);--l6:var(--k5);
+--u3:light-dark(#a3121f,#ff7b7b);--ept:var(--k0);--epn:var(--k2);--eph:var(--k1)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:12.5px/1.45 Arial,Helvetica,sans-serif}
+#side{position:absolute;top:0;bottom:0;right:0;width:400px;overflow:auto;background:var(--bg);border-left:1px solid var(--line);padding:10px 12px 18px}
+#mapbox{position:absolute;top:0;bottom:0;left:0;right:400px;background:var(--sea);overflow:hidden;touch-action:none}
+#mapbox:focus-visible{outline:2px solid var(--navy);outline-offset:-2px}
+#map,#ov{position:absolute;inset:0;width:100%;height:100%;display:block}
+#map{cursor:grab;user-select:none;-webkit-user-select:none}
+#map.drag{cursor:grabbing}
+#ov{pointer-events:none}
+h1{font-size:15.5px;margin:0 0 2px;color:var(--navy)}
+h2{font-size:11.5px;margin:14px 0 6px;color:var(--navy);text-transform:uppercase;letter-spacing:.03em;border-bottom:1px solid var(--line2);padding-bottom:2px}
+.s{color:var(--ink2);font-size:11px}
+.muted{color:var(--ink2);font-size:11.5px;line-height:1.45}
+.lay label{display:block;padding:6px 8px;margin:4px 0;border:1px solid var(--line2);border-radius:5px;cursor:pointer;background:var(--panel)}
+.lay label.on{background:var(--navybg);color:#fff;border-color:var(--navybg)}
+.lay input{margin-right:6px}
+.lay .d{font-size:11px;opacity:.85;margin-left:20px}
+.row{display:flex;align-items:center;gap:7px;margin:2px 0;min-height:28px}
+label.row{cursor:pointer;padding:1px 3px;border-radius:3px}
+label.row:hover{background:var(--hov)}
+.row input{margin:0 2px 0 0}
+.cnt{margin-left:auto;font-weight:bold;font-variant-numeric:tabular-nums}
+.gl{display:grid;gap:1px}
+.gl small{display:block;color:var(--ink2);font-size:11px;line-height:1.3}
+.nb{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 3px;border-radius:10px;color:#fff;font:bold 10.5px Arial,sans-serif;flex:none;font-style:normal}
+.nb.g-d{background:var(--don)}.nb.g-b{background:var(--ben)}.nb.g-o{background:var(--odot)}
+.nb.g-c{background:var(--can);color:var(--can-ink);border-radius:4px}
+.nb.g-x{background:var(--acc)}.nb.g-f{background:var(--ben)}
+/* L6 (захиргааны байр), L7 (БХ-ийн байр) — 2026-12-03 */
+.nb.g-u0{background:var(--k5)}.nb.g-u1{background:var(--k3);color:var(--can-ink)}.nb.g-u2{background:var(--k1)}.nb.g-u3{background:var(--u3)}.nb.g-um{background:var(--ink2)}
+.nb.g-bn,.nb.g-hs{background:var(--k1)}.nb.g-bb,.nb.g-hr{background:var(--k0)}.nb.g-be,.nb.g-hw{background:var(--k2);color:var(--can-ink)}.nb.g-bm{background:var(--ink2)}
+.scsym{width:16px;height:16px;flex:none}
+.sq{width:16px;height:12px;flex:none;display:inline-block;border-radius:2px}
+.sum{background:var(--navybg);color:#fff;border-radius:5px;padding:6px 8px;margin:10px 0 4px;font-size:12px}
+.sum b{font-size:13px}
+.box{background:var(--boxbg);border-radius:5px;padding:7px 8px;margin:8px 0;font-size:11.8px;line-height:1.5}
+input[type=text],select{width:100%;font:inherit;font-size:16px;color:inherit;padding:5px 7px;border:1px solid var(--line2);border-radius:4px;background:var(--panel)}
+.flt{display:grid;grid-template-columns:86px 1fr;gap:5px 6px;align-items:center;margin:4px 0}
+.li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;width:100%;min-height:30px;padding:2px 4px;border:0;border-bottom:1px solid var(--line);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.li:hover,.li.on{background:var(--hov)}
+.li .s{text-align:right}
+.lst{max-height:360px;overflow:auto;border:1px solid var(--line);border-radius:5px;margin-top:6px}
+.cb{display:grid;grid-template-columns:auto minmax(0,7.6em) minmax(0,1fr) 5.6em;gap:6px;align-items:center;min-height:28px;width:100%;padding:1px 3px;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;border-radius:3px}
+.cb:hover{background:var(--hov)}
+.cb .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.track{height:9px;background:var(--line);border-radius:5px;overflow:hidden}
+.fill{display:block;height:100%;border-radius:5px}
+.gh{display:flex;align-items:center;gap:6px;font-weight:bold;margin:8px 0 2px}
+table.k{border-collapse:collapse;width:100%;font-size:11.5px;margin:6px 0}
+table.k td,table.k th{padding:3px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+table.k th{font-size:11px;color:var(--ink2);text-align:right}
+table.k td+td,table.k th+th{text-align:right;font-variant-numeric:tabular-nums}
+.note p{margin:4px 0}
+.zoom{position:absolute;top:10px;right:10px;display:grid;gap:5px}
+.stamp{position:absolute;top:10px;left:10px;z-index:2;pointer-events:none;background:var(--panel);color:var(--ink);border:1px solid var(--line2);border-radius:5px;padding:5px 10px;font:bold 13px Arial,sans-serif;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.zoom button{width:36px;height:36px;border:1px solid var(--line2);border-radius:5px;background:var(--panel);color:var(--ink);font-size:20px;line-height:1;cursor:pointer;display:grid;place-items:center}
+.zoom button:hover{background:var(--hov)}
+.tip{position:absolute;left:0;top:0;z-index:3;display:none;max-width:260px;pointer-events:none;background:var(--panel);border:1px solid var(--line2);border-radius:5px;padding:5px 8px;font-size:12px;line-height:1.35;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.tip b{display:block}
+.tip span{display:block;color:var(--ink2)}
+.pop{position:absolute;z-index:4;display:none;width:330px;max-height:calc(100% - 16px);overflow:auto;background:var(--panel);border:1px solid var(--line2);border-radius:6px;padding:8px 10px 6px;font-size:12px;box-shadow:0 3px 14px rgba(0,0,0,.22)}
+.pop .x{position:absolute;top:3px;right:4px;width:28px;height:28px;border:0;background:none;color:var(--ink2);font-size:18px;cursor:pointer}
+.pop .ph{font-weight:bold;font-size:13px;padding-right:26px;display:flex;gap:6px;align-items:center}
+.pop .pg{font-size:11.5px;font-weight:bold;margin:2px 0 2px}
+.pop table{border-collapse:collapse;width:100%}
+.pop td{padding:2px 4px;vertical-align:top;border-bottom:1px solid var(--line)}
+.pop td:first-child{color:var(--ink2);width:56%}
+.pop td+td{text-align:right;font-variant-numeric:tabular-nums}
+.pop .ps{font-size:10.8px;font-weight:bold;color:var(--navy);text-transform:uppercase;letter-spacing:.02em;margin:8px 0 1px;padding-bottom:1px;border-bottom:1px solid var(--line2)}
+.pop .na{color:var(--ink2);font-style:italic}
+.pop .ind{display:inline-block;padding-left:12px}
+.msg{position:absolute;inset:0;display:grid;place-items:center;color:var(--ink2);font-size:14px;padding:16px;text-align:center}
+.land{fill:var(--land)}
+.band{fill:none;stroke:var(--band);stroke-width:6px;stroke-linejoin:round;pointer-events:none}
+.zh path{fill:transparent;stroke:none;pointer-events:fill}
+.pa{stroke:var(--pa-ln);stroke-width:.6px;fill:var(--pan);stroke-linejoin:round}
+.ly1 .pa.lk,.ly6 .pa.lk,.ly7 .pa.lk,.ly8 .pa.lk,.ly9 .pa.lk{fill:var(--pa)}
+/* L8 «Үнэт зүйл» — ТХГН-аар (2026-12-03): үнэт зүйлтэй ТХГН-ий хэсгийг доройтож буй хувиар будна */
+.uzs{display:none}.ly9 .uzs{display:inline;fill-opacity:.55;stroke-width:1.2px}.ly9 .uzs.hl{fill-opacity:.85;stroke:var(--ink);stroke-width:2px}.ly9 .uzs.xo{display:none}
+.uzs.u0{fill:var(--k5);stroke:var(--k5)}.uzs.u1{fill:var(--k3);stroke:var(--k3)}.uzs.u2{fill:var(--k1);stroke:var(--k1)}.uzs.u3{fill:var(--u3);stroke:var(--u3)}
+.uzb{stroke:var(--panel);stroke-width:1.5}.uzn{font:bold 10px Arial,sans-serif;fill:#fff;text-anchor:middle;dominant-baseline:central;pointer-events:none}.uzn.dk{fill:var(--can-ink)}
+.ly9on #exb{display:none}
+/* L2 «Засаг захиргааны нэгжээр» (value 10; 2026-12-07, хэрэглэгч): аймгийн нутаг курсороор тодорно, ТХГН ангиллын өнгөөр */
+.agp{display:none}
+.ly10 .agp{display:inline;fill:var(--navy);fill-opacity:0;stroke:none;pointer-events:fill;stroke-linejoin:round}
+.ly10 .agp.hl{fill-opacity:.12;stroke:var(--navy);stroke-width:2.6px}
+.ly10 .pa.pc1{fill:var(--c1);fill-opacity:.32;stroke:var(--c1)}.ly10 .pa.pc2{fill:var(--c2);fill-opacity:.32;stroke:var(--c2)}
+.ly10 .pa.pc3{fill:var(--c3);fill-opacity:.32;stroke:var(--c3)}.ly10 .pa.pc4{fill:var(--c4);fill-opacity:.32;stroke:var(--c4)}
+.agc{fill:var(--navy);stroke:var(--panel);stroke-width:1.6px}
+.agl{font:bold 12.5px Arial,sans-serif;fill:var(--navy);dominant-baseline:central;paint-order:stroke;stroke:var(--land);stroke-width:3.5px;stroke-linejoin:round}
+.agl.hl{text-decoration:underline}
+.ly10on #exb{display:none}
+/* Layer 3 (V01, хуучин 4), Layer 4 (Хурдасгуур, хуучин 5) */
+.ly3 .pa.g-d{fill:var(--don);fill-opacity:.35;stroke:var(--don)}
+.ly3 .pa.g-b{fill:var(--ben);fill-opacity:.35;stroke:var(--ben)}
+.ly3 .pa.cand{fill:var(--can);fill-opacity:.3;stroke:var(--can)}
+#map.hd .pa.g-d,#map.hb .pa.g-b{fill:var(--pa);fill-opacity:1;stroke:var(--pa-ln)}
+#map.hc.ly3 .pa.cand{fill:var(--pan);fill-opacity:1;stroke:var(--pa-ln)}
+/* L2 (value 4), 2026-12-07 (хэрэглэгч): Focal Parks-ийн ландшафтын 1-р байр (f1) ба бусад оролцогч */
+.ly4 .pa.acc.f1{fill:var(--ben);fill-opacity:.35;stroke:var(--ben)}
+.ly4 .pa.acc:not(.f1){fill:var(--acc);fill-opacity:.3;stroke:var(--acc)}
+#map.hf.ly4 .pa.acc.f1,#map.hx.ly4 .pa.acc:not(.f1){fill:var(--pan);fill-opacity:1;stroke:var(--pa-ln)}
+#lgl { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+#lgl .lgs { position: absolute; display: none; align-items: center; gap: 4px; padding: 3px; background: #fff; outline: 1px solid rgba(0,0,0,.28); border-radius: 3px; }
+#lgl .lgs img { display: block; }
+/* 2026-12-03: Хамрын хийд, Хар ямаат — анхдагчаар хасагдсан (xo); түнш сонголтоор бүдэгрүүлэх (dim) */
+.xo { display: none !important; }
+.ly2 .au.dim, .ly3 .pa.dim, .ly4 .pa.dim, .ly5 .au.dim, .ly5 .pa.dim { opacity: .22; }
+.lgrow input { margin: 0; }
+.lgrow.off .lgi, .lgrow.off span:not(.lgi) { opacity: .4; }
+/* L5 баяжуулсан цэс (TXGN_nevtrekh_tseg_3_layer.html-ийн загвараар) */
+#epf { display: none; }
+.ly6on #epf { display: block; }
+.flt3 { display: grid; grid-template-columns: 96px 1fr; gap: 5px 6px; align-items: center; margin: 4px 0; }
+.ms { position: relative; }
+.msb { width: 100%; text-align: left; font: 12px Arial, sans-serif; padding: 4px 22px 4px 6px; border: 1px solid var(--line, #b9c2d0); border-radius: 4px; background: var(--panel); color: var(--ink); cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; position: relative; }
+.msb b { position: absolute; right: 6px; top: 3px; font-weight: normal; opacity: .6; }
+.msb.act { border-color: var(--navy, #1f3864); font-weight: bold; }
+.msp { display: none; position: absolute; z-index: 1000; left: 0; right: 0; top: 100%; margin-top: 2px; background: var(--panel); border: 1px solid #9aa6b8; border-radius: 4px; box-shadow: 0 3px 10px rgba(0,0,0,.18); padding: 5px; }
+.ms.open .msp { display: block; }
+.msp input[type=text] { width: 100%; box-sizing: border-box; font-size: 12px; padding: 4px; margin-bottom: 4px; }
+.msa { font-size: 11px; margin-bottom: 4px; }
+.msa a { margin-right: 9px; text-decoration: none; cursor: pointer; }
+.msl { max-height: 240px; overflow: auto; }
+.msl label { display: flex; gap: 5px; align-items: flex-start; font-size: 11.5px; padding: 2px 1px; cursor: pointer; line-height: 1.3; }
+.opt3 { background: light-dark(#fff6e5, #2d2618); border: 1px solid light-dark(#f0d9a8, #5a4a28); border-radius: 5px; padding: 5px 8px; margin: 6px 0; }
+.inf3 { background: light-dark(#eef6f6, #172625); border: 1px solid light-dark(#b9dcdc, #2e4f4e); border-radius: 5px; padding: 5px 8px; margin: 6px 0; }
+.box3 { background: light-dark(#eef3fb, #182030); border-radius: 5px; padding: 7px 8px; margin: 8px 0; font-size: 11.8px; line-height: 1.5; }
+.ly6.pacat .pa.pc1 { fill: var(--c1); fill-opacity: .4; stroke: var(--c1); }
+.ly6.pacat .pa.pc2 { fill: var(--c2); fill-opacity: .4; stroke: var(--c2); }
+.ly6.pacat .pa.pc3 { fill: var(--c3); fill-opacity: .4; stroke: var(--c3); }
+.ly6.pacat .pa.pc4 { fill: var(--c4); fill-opacity: .4; stroke: var(--c4); }
+.ly6.noc1 .pa.pc1, .ly6.noc2 .pa.pc2, .ly6.noc3 .pa.pc3, .ly6.noc4 .pa.pc4 { display: none; }
+.pdn { display: inline-flex; align-items: center; gap: 5px; margin: 2px 12px 2px 0; white-space: nowrap; }
+.lgrow { display: flex; align-items: center; gap: 8px; padding: 3px 4px; font-size: 12px; }
+.lgrow .lgi { width: 64px; height: 20px; display: flex; align-items: center; justify-content: center; background: #fff; border: 1px solid rgba(0,0,0,.15); border-radius: 3px; }
+.lgrow .lgi img { max-width: 58px; max-height: 16px; }
+.lgrow .cnt { margin-left: auto; }
+/* Layer 2 (L1): захиргааны хэсэг (аймаг, сумын хилээр хуваасан ТХГН), ТХГН-ийн 4 ангиллын өнгөөр (хэрэглэгч, 2026-12-03); курсор очиход захиргааны бүх хэсэг тодорно */
+.au{display:none;stroke-linejoin:round;stroke-width:.8px}
+.ly2 .pa.lk,.ly5 .pa.lk{display:none}
+.ly2 .au{display:inline;fill:var(--lk);fill-opacity:.34;stroke:var(--lk)}
+.ly2 .au.hl{fill-opacity:.8;stroke:var(--ink);stroke-width:1.8px}
+/* Layer 5 (V02): ландшафтын өнгөөр, байраар нь тодрол */
+.ly5 .au{display:inline;fill:var(--pa);stroke:var(--pa-ln)}
+.ly5 .au.fv{fill:var(--ll);stroke:var(--ll)}
+.ly5 .au.r1{fill-opacity:.62}.ly5 .au.r2{fill-opacity:.36}.ly5 .au.r3{fill-opacity:.2}
+#map.hr1 .au.r1,#map.hr2 .au.r2,#map.hr3 .au.r3{fill:var(--pa);fill-opacity:1;stroke:var(--pa-ln)}
+.ly5 .au.hl{stroke:var(--ink);stroke-width:1.8px}
+.ep{stroke:var(--panel);stroke-width:1.6px}
+.epn{font:bold 8.5px Arial,sans-serif;fill:#fff;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.sw{display:inline-block;width:14px;height:14px;border-radius:3px;flex:none}
+table.k.ag td:first-child{text-align:left}
+table.k.ag th:first-child{text-align:left}
+table.k.ag .na{color:var(--ink2);font-size:10.5px;font-style:italic}
+table.k.ag tr.gs td{font-weight:bold;color:var(--navy);padding-top:6px;border-bottom:1px solid var(--line2)}
+details.agd summary{cursor:pointer;font-weight:bold;color:var(--navy);font-size:11.5px;text-transform:uppercase;letter-spacing:.03em;margin:14px 0 4px;min-height:28px;display:flex;align-items:center}
+.tzv{fill:url(#hatch);stroke:var(--zone);stroke-width:1.1px;stroke-dasharray:5 3;pointer-events:none}
+#hatch path{stroke:var(--zone)}
+.ln,.sel{fill:none;pointer-events:none;stroke-linejoin:round;stroke-linecap:round}
+.ln-s{stroke:var(--ln-s);stroke-width:.6px;stroke-dasharray:2.5 2}
+.ln-a{stroke:var(--ln-a);stroke-width:1.1px;stroke-dasharray:8 2.5 1.5 2.5;stroke-linecap:butt}
+.ln-b{stroke:var(--ln-b);stroke-width:1.6px}
+.sel{stroke:var(--ink);stroke-width:2.2px}
+#map.no-tz .tzv,#map.no-tz .zh,#map.no-pa .pas,#map.no-s .ln-s,#map.no-a .ln-a{display:none}
+.al{font:bold 12px Arial,sans-serif;fill:var(--ink2);opacity:.85;text-anchor:middle;dominant-baseline:middle;paint-order:stroke;stroke:var(--land);stroke-width:3px;stroke-linejoin:round}
+.dt{fill:var(--odot);stroke:var(--land);stroke-width:1.5px}
+.df{fill:var(--ink2);opacity:.55}
+.dn{font:bold 9.5px Arial,sans-serif;fill:#fff;text-anchor:middle;dominant-baseline:central}
+.dn.big{font-size:11px}
+.dn.dk{fill:var(--can-ink)}
+.lk{fill:none;stroke-width:1.4px;stroke-dasharray:5 3;stroke-linecap:round;opacity:.85}
+.scd{fill:var(--panel);stroke-width:2.2px}
+.scc{fill:var(--ink)}
+.scl{font:italic 11px Arial,sans-serif;fill:var(--ink);dominant-baseline:central;paint-order:stroke;stroke:var(--land);stroke-width:3px;stroke-linejoin:round}
+.lb{font:11px Arial,sans-serif;fill:var(--ink);dominant-baseline:central;paint-order:stroke;stroke:var(--land);stroke-width:3px;stroke-linejoin:round}
+.pill{fill:var(--panel);stroke-width:2px}
+.pt{font:bold 13px Arial,sans-serif;fill:var(--ink);dominant-baseline:central}
+.pt.pt2{font-weight:normal;font-style:italic}
+.ring{fill:none;stroke:var(--ink);stroke-width:2px}
+.sb path{fill:none;stroke:var(--ink);stroke-width:1.5px}
+.sb text{font:12px Arial,sans-serif;fill:var(--ink);dominant-baseline:middle;paint-order:stroke;stroke:var(--sea);stroke-width:3px}
+.cap{font:bold 13px Arial,sans-serif;fill:var(--navy);paint-order:stroke;stroke:var(--sea);stroke-width:4px}
+@media(max-width:860px){
+  html,body{height:auto}
+  body{display:flex;flex-direction:column}
+  #side{display:contents}
+  #side>*{order:2;margin-left:14px;margin-right:14px}
+  #side>.hd{order:0;margin:12px 14px 8px}
+  #side>:last-child{margin-bottom:24px}
+  #mapbox{order:1;position:relative;right:auto;height:clamp(320px,64vw,64svh)}
+  .pop{width:min(330px,calc(100% - 16px))}
+}
+</style>
+</head>
+<body>
+<div id="side">
+<div class="hd"><h1>Хамгаалалтын захиргаадын газар зүйн байршил</h1>
+<div class="s"><span id="nadm">41 захиргаа</span> · дугаар нь METT онооны дундаж хувиар (ихээс бага руу)</div></div>
+<h2>Давхарга сонгох</h2>
+<div class="lay" id="lay">
+<label id="lb2" class="on"><input type="radio" name="ly" value="2" checked>L1 — ТХГН-ийн Хамгаалалтын захиргаадаар<div class="d">захиргаа бүрийн ТХГН-ийн талбай; хуваагдсан ТХГН аймаг, сумын хилээр</div></label>
+<label id="lb10"><input type="radio" name="ly" value="10">L2 — Засаг захиргааны нэгжээр<div class="d">21 аймаг, нийслэл: курсор очиход аймаг тодорно; аймгийн төвийн нэр дээр дарахад мэдээллийн самбар</div></label>
+</div>
+<h2 id="grph">Онцлох газар</h2>
+<div id="grp"></div>
+<!-- 2026-12-03 (хэрэглэгч): Хамрын хийд, Хар ямаатыг бүх давхаргад анхдагчаар хасна; сонгож оруулна (зураг + бүх статистик) -->
+<div class="opt3" id="exb"><label class="row"><input type="checkbox" data-x="27">Хамрын хийд (ОНТХГ)-ийг оруулах</label><label class="row"><input type="checkbox" data-x="37">Хар ямаатыг оруулах</label><div class="s">Анхдагчаар хоёулаа хасагдсан — бүх давхаргын зураг, жагсаалт, статистикаас. Хасагдсан үед Хар ямаатын ТХГН захиргаанд хамаарахгүй бусад ТХГН-ийн адил цайвар харагдана.</div></div>
+<!-- L5: шүүлтүүр (олон сонголттой, хайлттай) — TXGN_nevtrekh_tseg_3_layer.html-ийн загвар -->
+<div id="epf"><h2>Шүүлтүүр</h2><div class="flt3"><span>Захиргаа</span><div id="fA"></div><span>ТХГН</span><div id="fP"></div><span>Улсын АЖ-ын бүс</span><div id="fZ"></div></div>
+<div class="s">Нэрээр хайж, олныг зэрэг сонгоно; анхдагчаар бүгд. Шүүлтүүрийг хослуулж болно — зураг ба статистик дагаж өөрчлөгдөнө.</div>
+<div class="opt3"><label class="row"><input type="checkbox" data-x="27">Хамрын хийд ОНТХГ-ыг оруулах (<span id="nKH"></span> цэг)</label><label class="row"><input type="checkbox" id="oTO" checked>Тост, Тосон бумбын нурууг оруулах (<span id="nTO"></span> шинэ цэг)</label><div class="s">Хамрын хийд — дээрх ерөнхий сонголттой нэг; Тост анхдагчаар орсон.</div></div>
+<h2>Дэд бүтцийн нөхцөл</h2><div class="inf3" id="infra"></div></div>
+<div class="sum" id="sum"></div>
+<div id="panel"></div>
+<h2>Хайх (нэр эсвэл №)</h2>
+<input type="text" id="q" placeholder="ж: 13 эсвэл Хөвсгөл" aria-label="Захиргааг нэр эсвэл дугаараар хайх">
+<div class="s">Enter дарахад эхний олдсон захиргаа руу очно.</div>
+<h2>Суурь давхарга</h2>
+<label class="row"><input type="checkbox" data-l="tz" checked><span class="sq" style="background:repeating-linear-gradient(45deg,var(--zone) 0 1.2px,transparent 1.2px 5px);outline:1px dashed var(--zone)"></span>Улсын аялал жуулчлалын бүс</label>
+<label class="row"><input type="checkbox" data-l="pa" checked><span class="sq" style="background:var(--pa);outline:1px solid var(--pa-ln)"></span>ТХГН-ийн хил (120 PAs.shp)</label>
+<label class="row"><input type="checkbox" data-l="a" checked><svg width="16" height="12" aria-hidden="true"><path d="M0 6H16" style="stroke:var(--ln-a)" stroke-width="1.1" stroke-dasharray="6 2 1.5 2"/></svg>Аймгийн хил</label>
+<label class="row"><input type="checkbox" data-l="s" checked><svg width="16" height="12" aria-hidden="true"><path d="M0 6H16" style="stroke:var(--ln-s)" stroke-width=".9" stroke-dasharray="2.5 2"/></svg>Сумын хил</label>
+<label class="row"><input type="checkbox" data-l="n"><span class="sq" style="font:bold 9px Arial;color:var(--ink2);text-align:center;line-height:12px">Аа</span>Аймгийн нэр</label>
+<label class="row"><input type="checkbox" data-l="lb" checked><span class="sq" style="font:9px Arial;color:var(--ink);text-align:center;line-height:12px">аб</span>Бусад захиргааны нэр</label>
+<h2>Тэмдэглэл</h2>
+<div class="muted note">
+<div class="nl" data-ly="2">
+<p><b>L1 — ТХГН-ийн Хамгаалалтын захиргаадаар.</b> ТХГН-ийн ангиллын тоонд аймаг, сумын хилээр хэд хэдэн захиргаанд хуваагдсан 3 ТХГН (Говь гурван сайхан, Хангайн нуруу, Тарвагатайн нуруу)-ийг тус бүр нэг газар гэж тоолсон (2026-12-07, хэрэглэгч). 41 захиргааг (Хамрын хийд, Хар ямаатыг оруулбал 43) METT-ийн дугаартай цэгээр (дугаар — METT онооны дундаж хувиар 1–41 дараалан; Хамрын хийд 42, Хар ямаат 43; 2026-12-07, хэрэглэгч). Захиргаа бүрийн харьяалах ТХГН-ийг нэгтгэлийн «Нэрийн тулгалт» («Оноо») жагсаалтаар 120 PAs.shp-ийн полигонтой холбож, ТХГН-ийн үндсэн 4 ангиллын өнгөөр будав (ДЦГ, БЦГ, БНГ, ДГ; 2026-12-03, хэрэглэгч); захиргааг курсор, жагсаалтаар тодруулж танина. Цайвар — 41 захиргаанд хамаарахгүй ТХГН: 120 ТХГН-ээс 43 захиргааны алинд ч хамаарахгүй 40 ба Хар ямаатын 1 (Хар ямаат БНГ) = 41; Хамрын хийд нь ОНТХГ тул 120-д ордоггүй (2026-12-07, хэрэглэгч).</p>
+<p><b>Аймаг, сумын хилээр хуваасан ТХГН</b> (2026-12-03, хэрэглэгч баталсан; нотолгоо нь тухайн хэсэгт байрлах өөр захиргааны нэвтрэх цэг): Говь гурван сайхан — Баянхонгор хэсэг Их Богдод, бусад Говь Гурвансайханд; Хангайн нуруу — Баянхонгор хэсэг Их Богдод, Өвөрхангай хэсэг Орхоны хөндийд, Архангай хэсэг Хангайн нуруунд; Тарвагатайн нуруу — Завхан аймгийн Идэр, Алдархаан сумын хэсэг Отгонтэнгэрт, бусад Тарвагатайн нуруунд (2026-12-03, хэрэглэгч). Өмнө нь холбоогүй «Заг байдрагийн голын эхэн сав»-ыг Их Богдод холбов. Хэсгийн талбай = ТХГН-ий баримтын талбай × зураг дээрх хувь. Аймаг, сумын хил — geoBoundaries.</p></div>
+<div class="nl" data-ly="10">
+<p><b>L2 — Засаг захиргааны нэгжээр</b> (2026-12-07, хэрэглэгч): 21 аймаг ба нийслэл. Аймгийн нэрийг аймгийн төвийн байршилд (тойрог; нийслэл — дөрвөлжин) анхдагчаар харуулна; курсор очиход аймгийн нутаг тодорч, нэр (эсвэл аймгийн нутаг) дээр дарахад мэдээллийн самбар гарна. ТХГН — ангиллын өнгөөр. Самбарын бүлэг: 1 — аймгийн төв, нутаг дэвсгэр, сумын тоо; 2 — ТХГН нэрээр (аймаг доторх талбай), УТХГН-ий эзлэх хувь; 3 — нийт сумаас хэдэд нь УТХГН байгаа, аль сум, сумын нутгийн хэдэн хувь; 4 — улсын аялал жуулчлалын бүс (ЗГ-ын 2025 оны 246-р тогтоол); 5 — БНАТ-ийн орлого; 6 — аймаг хариуцах БНГ, ДГ, тэдгээрийн талбай, аймгийн нутгийн эзлэх хувь; 7 — аймагт орших БНГ, ДГ-ын хамгааллын үнэт зүйлийн нэгтгэл.</p>
+<p><b>Тооцоо.</b> Аймаг, сумын хил — geoBoundaries (сумдыг нэгтгэж аймаг); талбай — тэнцүү талбайт (Альберс) проекцоор, тул албан ёсны нутаг дэвсгэрийн хэмжээнээс бага зэрэг зөрнө. УТХГН-ий эзлэх хувь — 120 PAs.shp-ийн полигонуудын нэгдлээр (давхцлыг нэг удаа). ТХГН-ийн аймгийн жагсаалт — зургийн бусад хэсгийн адил (ТХГН-ий талбайн ≥ 1% нь тухайн аймагт), талбай нь аймаг доторх хэсэг. Сум УТХГН-тэй гэж үзэх нөхцөл — давхцлын хамгийн өргөн хэсэгт 300 м-ээс багагүй радиустай тойрог багтах (хоёр давхаргын хил таарахгүйгээс үүссэн нарийн зурвасыг хасна; 185 сум, 4 дүүрэг — 2026-11-25-ны сумын статистиктай ижил). Сумын нэр — «BNAT Data.xlsx»-ийн сумын жагсаалтаар (geoBoundaries-ийн латин нэрийг аймаг дотор тулгав). <b>БНАТ</b> — Төрийн сангийн 2025 оны 12 сарын гүйцэтгэл («BNAT export.xlsx» «2025» хуудас; улсын дүн 286,375.8 сая ₮ — «БНАТ 2025 оны хэрэгжилтийн тайлан»-гийн аймаг, нийслэлийн дүнтэй бүгд таарна), бүх төрөл (газар, ус, рашаан, ой, ан амьтан, ургамал; хэрэглэгч). Сумын кодыг «BNAT Data.xlsx»-ийн SoumCodeMoF-оор холбов; тосгоны орлого харьяалах сумандаа. Аймгийн нийт = бүх сум + аймгийн төсөвт шууд орох орлого; «УТХГН-тэй сумдын» — дээрх 185 сум, 4 дүүргийнх; «Усны төлбөр (Аймгийн төсөвт орох БНАТ)» — «аймаг шууд» мөр (голчлон усны төлбөр); уснаас өөр төлбөр орсон бол «Усны ба бусад БНАТ» гэж нэрлэж, задаргааг доор нь сая ₮-өөр бичив (2026-12-07, хэрэглэгч; 22 нэгж бүгдэд газрын төлбөр бага ч гэсэн орсон). <b>Аймаг хариуцах БНГ, ДГ</b> — 43 захиргааны алинд ч хамаарахгүй БНГ, ДГ (33 БНГ, 6 ДГ; хэрэглэгч); хэд хэдэн аймагт орших газрыг аймаг бүрт тоолсон; Хар ямаат БНГ захиргаатай тул ороогүй. <b>Үнэт зүйл</b> — «5.1 Site value.xlsx»: аймагт орших бүх БНГ, ДГ-ын (захиргаатай, захиргаагүй) мэдээлэлтэйг нэгтгэв (хэрэглэгч); захиргаагүй БНГ, ДГ-д мэдээлэл байхгүй тул «мэдээлэлгүй» гэж нэрээр нь бичив. Аймгийн төвийн координат — хэрэглэгчийн өгсөн хүснэгт (2026-12-07; бүгд төвийн сумынхаа хилд багтана, Улаангом geoBoundaries-ийн хилээс 2.3 км гадна).</p></div>
+
+
+
+
+
+<div class="nl" data-ly="all">
+<p><b>Хамрын хийд, Хар ямаат</b> (2026-12-03, хэрэглэгч) — бүх давхаргад анхдагчаар хасагдсан: цэг, полигон, жагсаалт, нэгтгэл, нэвтрэх цэг, статистикт орохгүй; «оруулах» сонголтоор нэмнэ. Хасагдсан үед Хар ямаатын ТХГН (Хар ямаат БНГ) «41 захиргаанд хамаарахгүй ТХГН»-д тоологдож, цайвар полигоноор харагдана (2026-12-07, хэрэглэгч). <b>Түнш байгууллага</b> (2026-12-07, хэрэглэгч) — «THGN_baiguulagdsan_ognoo_2026-12-07.xlsx»-ийн E баганаар: Говийн их Б — ITG, KfW (KfW-г хэрэглэгч нэмсэн); Говийн бага — WCS (А хэсэг), KfW (Б хэсэг); Дарьганга — KfW; Отгонтэнгэр, Тарвагатайн нуруу, Хан Хэнтий — SPACES (GIZ); Хангайн нуруу — GEF WCS (WCS). Онон-Балж (Eternal Mongolia: WWF + TNC), Хомын тал (MNLF) хэвээр; SLC (Говь гурван сайхан, Тост) хэвээр. E багана хоосон бусад захиргааны өмнөх түнш (WWF, TNC, GIZ, ADB, KfW)-ийг хассан. Лого анхдагчаар унтраалттай; захиргааны цэгтэй давхаргад (L1). <b>Байгуулагдсан огноо</b> — мэдээллийн цонхны 1-р бүлгийн ТХГН бүрийн доор: анх хамгаалалтад авсан он (F), УИХ-ын тогтоол (G), тайлбар (J) — мөн уг xlsx-ээс. <b>Түнш сонголт</b> (L1) — түнш бүрийг нэг нэгээр сонгоход сонгосон түншийн лого гарч, тэдэнтэй ажилладаг захиргаа тодорно, бусад бүдгэрнэ.</p><p><b>Цэгийн байршил</b> — захиргааны хамгийн том ТХГН-ий дотоод төв (polylabel), оффисын координат биш. Хэрэглэгчийн засвар (2026-12-03): Отгонтэнгэр — Улаагчины хар нуур биш, Отгонтэнгэр уулын ДЦГ дээр; Хан Хөхий — Хяргас нуурын хэсэг биш, Хан хөхийн нурууны хэсэг дээр. Хамрын хийд (42) нь орон нутгийн ТХГН тул улсын 120 полигонд байхгүй; нэвтрэх цэгийн E014 «Шамбалын пост»-ын байршлаар. «Дорнод байгаль хамгаалалтын захиргаа (ОНӨҮГ)» (32)-г METT 2025-ын дагуу Тосон хулстай БНГ (Дорнод, Хэнтий)-ээр. Цамбагарав уулыг Хар-Ус нуурын захиргаанд оноов. Дархан цаазат газруудын Дорнод хамгаалалтын захиргаа (40) — Монгол дагуурын Б хэсгийн төв дээр (2026-12-07, хэрэглэгч).</p>
+<p><b>Нэгтгэл үзүүлэлт</b> (баруун цэс, L1) — харагдаж буй захиргааны мэдээллийн цонхны тоон үзүүлэлтүүдийн нийлбэр (METT-д дундаж), бүлэг бүрээр ба нийт; бүлгийн сонголтыг унтраахад нийлбэрээс хасагдана. L1-ийн хөх хураангуйд харагдаж буй захиргааны нэвтрэх цэгийн нийлбэр: одоо байгаа + шинээр байгуулах (нэгтгэлийн M, N; 178 цэгийн өгөгдөлтэй таарна) ба тэдгээрээс top50-д орсон цэгийн тоо (43 захиргаанд нийт 50).</p>
+<p><b>Мэдээллийн цонх</b> (цэг эсвэл ТХГН дээр дарахад) 10 бүлэгтэй: ерөнхий мэдээлэл, санхүүгийн нөхцөл, хүний нөөц, захиргааны байр ба байгаль хамгаалагчийн байр (тайлбартай), тээврийн хэрэгсэл, тоног төхөөрөмжийн санхүүжилтийн дутагдал, хог хаягдал, аялал жуулчлалын нөхцөл, жуулчны мэдээллийн төв, хамтран ажиллагч донорууд, хамгааллын үнэт зүйл (2026-12-07, хэрэглэгч: тоног төхөөрөмжийн бүлгийг 4-ийн ард; санхүүгийн нөхцөлд «Тухайн ТХГН орших сумдын БНАТ (2025)», нэвтрэх хураамж, боломжит өөрийн орлого — бүгд сая ₮, аравтын 1 орон). <b>БНАТ</b> (захиргаа бүрийн, бүх давхаргад) — 2026-12-07-нд Төрийн сангийн 2025 оны гүйцэтгэлээр шинэчилсэн (хэрэглэгч): «PA list_20260403_v2.xlsx» Sheet2-ийн захиргаа–ТХГН–сумын холбоос ба хувийг (нэг суманд хэд хэдэн захиргааны ТХГН байвал тэнцүү хуваасан 100/50/33.3%; нэг захиргааны давхар мөрөнд 0) хэвээр үлдээж, сумын БНАТ-ыг «BNAT export.xlsx»-ийн тоогоор солив; нэгтгэлийн «БНАТ, ₮» баганыг мөн шинэчилсэн. Sheet2-т байхгүй 5 захиргаа (Онон-Балж, Хомын тал, Тэнгис-Шишгэд, Хамрын хийд, ОНӨҮГ) — 0. Эх сурвалж: 1–4, 6–7 — «нэгтгэл_2026-12-01_J_засвар.xlsx» (4-р бүлгийн БХ-ийн байрны задаргаа, маягтын эх сурвалж, тайлбар — «байр.xlsx»; Хустай, Хомын талд «мэдээлэлгүй»); 5 — «ТХГ_тоног_төхөөрөмжийн_дутагдал.xlsx» (I «НИЙТ, ₮», 35 захиргаа); 8 — «Мэдээллийн_төв_2026-12-02.xlsx» (39 захиргаа). Эдгээр файлд байхгүй захиргаанд «мэдээлэлгүй». Хог хаягдлын бүлгийн «Сумын төв» нь «байршил 7+7.xlsx»-ийн 14 газар болон 2026-12-03-нд нэмсэн V02-ын 9 захиргаанд бий. Аялал жуулчлалын бүлгийн дотоод/гадаад жуулчдын задаргаа нь тооцоо (маягтад задаргаа байхгүй); «АЖ бүстэй давхцсан» нь нэгтгэлийн J багана. Хүний нөөц нь А/688 (2025-08-25) тушаалын орон тоо (дээд хязгаар), бодит ажиллагсад биш; уг тушаалд ороогүй 8 захиргаанд «А/688-д байхгүй». 2027 оны төсөв: улсын төсвөөс санхүүждэггүй 6 захиргаа (Хустайн нуруу, Хомын тал, Тост, Тосон бумба, Дорнод байгаль хамгаалалтын захиргаа (ОНӨҮГ), Хурх-Хүйтэн, Их нарт) — 0 биш «улсын төсвөөс санхүүждэггүй» гэж бичсэн; нийлбэрт нөлөөгүй, медианд ороогүй (2026-12-07, хэрэглэгч). Байр, хогны хүсэлт нь 2026.03-ын судалгаа: байр.xlsx-д байхгүй Хустай, Хомын талд байрны бүлэгт «мэдээлэлгүй»; хогны маягт ирүүлээгүй захиргааг (Хустай, Хомын тал, ОНӨҮГ, Хурх-Хүйтэн) нэгтгэлд 0 гэж бичсэн тул 0 гэж харагдана. «Захиргааны байр шинэчлэх» нь огт байргүй, шаардлага хангахгүй, өргөтгөл хүссэн гурвын аль нэг.</p>
+<p><b>Дугаар</b> нь METT онооны дундаж хувиар (нэгтгэлийн D) ихээс бага руу эрэмбэлсэн дараалал (2026-12-03-ны сонголт). METT тэнцсэн захиргаадыг жишиг паркийн эрэмбээр (нэгтгэлийн C) задалсан; «Оноо»-д ороогүй Хамрын хийд тэнцсэн хосынхоо дараа орно. METT-гүй захиргаа дугааргүй (одоогоор 43 бүгд METT-тэй). Жишиг паркийн эрэмбэ мэдээллийн цонхонд тусдаа мөрөөр харагдана.</p>
+<p>Суурь: ТХГН — 120 PAs.shp; сум, дүүргийн хил — geoBoundaries gbOpen MNG ADM2 (ҮСХ, OCHA ROAP, 2021), CC BY 3.0 IGO; аймгийн хилийг сумдыг нэгтгэж гаргав; аялал жуулчлалын бүс — ЗГ-ын 2025 оны 246-р тогтоол (17 бүс, 20 хэсэг). Проекц: Ламбертын конформ конус (46°, 103°; 44°/50°).</p></div>
+</div>
+</div>
+<div id="mapbox" tabindex="0" role="region" aria-label="Зураг: сум товчоор хөдөлгөж, + ба − товчоор томруулна, 0 товч бүтэн харагдац">
+  <svg id="map" aria-hidden="true"></svg>
+  <svg id="ov" aria-hidden="true"></svg>
+  <div id="lgl" aria-hidden="true"></div>
+  <div class="stamp" id="stamp">2026.11.03-ны байдлаарх нэгтгэл</div>
+ <div class="zoom"><button type="button" id="zin" aria-label="Томруулах">+</button><button type="button" id="zout" aria-label="Жижигрүүлэх">−</button><button type="button" id="home" aria-label="Бүтэн харах" style="font-size:15px">⌂</button></div>
+  <div class="tip" id="tip"></div>
+  <div class="pop" id="pop" role="dialog" aria-label="Захиргааны мэдээлэл"><button type="button" class="x" id="px" aria-label="Хаах">×</button><div id="pc"></div></div>
+  <div class="msg" id="msg">Зургийг ачаалж байна…</div>
+</div>
+<script id="mapdata" type="application/json"></script>
+<script>
+{
+const NS = 'http://www.w3.org/2000/svg';
+const $ = id => document.getElementById(id);
+const esc = v => String(v).replace(/[&<>"']/g, ch => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[ch]);
+const nf = (n, d = 0) => Number(n).toLocaleString('en-US', {minimumFractionDigits: d, maximumFractionDigits: d});
+const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const box = $('mapbox'), svg = $('map'), ov = $('ov'), tip = $('tip'), pop = $('pop'), msg = $('msg');
+
+/* Онцлох бүлэг: нэгтгэлийн № (A багана) ба шалгах нэр */
+const GR = {
+  d: {l: 'Донорын сонгосон', c: 'var(--don)', nos: [14, 13]},
+  b: {l: 'Жишиг ТХГН', c: 'var(--ben)', nos: [19, 36, 8, 39, 38]},
+  /* Layer 4: «байршил 7+7.xlsx»-ийн дээд хүснэгт */
+  c: {l: 'Жишиг ТХГН-ийн боломжит хувилбарууд', one: 'Жишиг ТХГН-ийн боломжит хувилбар', c: 'var(--can)', nos: [6, 1, 9, 24, 20, 29, 40]},
+  /* Layer 5: Хурдасгуур хөтөлбөрийн оролцогч, онцлох бүлэгт ороогүй нь */
+  /* L2 (2026-12-07, хэрэглэгч): Focal Parks-ийн ландшафтын 1-р байр — бүгд Хурдасгуурт оролцогч */
+  f: {l: 'Focal Parks — ландшафтын 1-р байр', one: 'Хурдасгуурт оролцогч · Focal Parks-ийн 1-р байр', c: 'var(--ben)', nos: []},
+  x: {l: 'Хурдасгуур хөтөлбөрийн бусад оролцогч', one: 'Хурдасгуур хөтөлбөрт оролцогч', c: 'var(--acc)', nos: []},
+  /* Layer 5 (V02): Focal v6 «Хураангуй»-н байр; өнгө нь ландшафтын (colOf) */
+  r1: {l: 'Ландшафтын focal (1-р байр)', one: 'Focal Parks: ландшафтын focal (1-р байр)', c: 'var(--ink2)', nos: []},
+  r2: {l: '2-р нэр дэвшигч (2-р байр)', one: 'Focal Parks: 2-р нэр дэвшигч (2-р байр)', c: 'var(--ink2)', nos: []},
+  r3: {l: '3-р нэр дэвшигч', one: 'V02: 3-р нэр дэвшигч', c: 'var(--ink2)', nos: []},
+  /* L6 (value 7) — захиргааны байрны ангилал, L7 (value 8) — БХ-ийн байрны төрөл; «байр.xlsx» (2026-12-03) */
+  bn: {l: 'Огт байргүй', one: 'Захиргааны байр: огт байргүй', c: 'var(--k1)', nos: []},
+  bb: {l: 'Одоогийн байр шаардлага хангахгүй', one: 'Захиргааны байр: шаардлага хангахгүй', c: 'var(--k0)', nos: []},
+  be: {l: 'Өргөтгөл хүссэн', one: 'Захиргааны байр: өргөтгөл хүссэн', c: 'var(--k2)', nos: []},
+  hr: {l: 'БХ-ийн байр', one: 'Шинээр барих БХ-ийн байр', c: 'var(--k0)', nos: []},
+  hw: {l: 'БХ-ийн ажлын байр', one: 'Шинээр барих БХ-ийн ажлын байр', c: 'var(--k2)', nos: []},
+  hs: {l: 'БХ-ийн хоноглох байр', one: 'Шинээр барих БХ-ийн хоноглох байр', c: 'var(--k1)', nos: []},
+  bm: {l: 'Мэдээлэлгүй (байр.xlsx-д байхгүй)', one: 'Байрны судалгаа: мэдээлэлгүй', c: 'var(--ink2)', nos: []},
+  /* L8 (value 9) «Үнэт зүйл» — «доройтож буй» чиг хандлагатай үнэт зүйлийн хувь (5.1 Site value.xlsx; 2026-12-03) */
+  u3: {l: 'Доройтож буй ≥ 50%', one: 'Үнэт зүйл: доройтож буй ≥ 50%', c: 'var(--u3)', nos: []},
+  u2: {l: 'Доройтож буй 25–49%', one: 'Үнэт зүйл: доройтож буй 25–49%', c: 'var(--k1)', nos: []},
+  u1: {l: 'Доройтож буй 1–24%', one: 'Үнэт зүйл: доройтож буй 1–24%', c: 'var(--k3)', nos: []},
+  u0: {l: 'Доройтож буй үнэт зүйлгүй (0%)', one: 'Үнэт зүйл: доройтож буй үнэт зүйлгүй', c: 'var(--k5)', nos: []},
+  um: {l: 'Мэдээлэлгүй (5.1 Site value.xlsx-д байхгүй)', one: 'Үнэт зүйл: мэдээлэлгүй', c: 'var(--ink2)', nos: []},
+  o: {l: 'Бусад захиргаа', c: 'var(--odot)', nos: []}
+};
+const BXL = {bn: 'огт байргүй', bb: 'шаардлага хангахгүй', be: 'өргөтгөл хүссэн'};
+/* Layer 6: нэвтрэх цэгийн 3 жагсаалт */
+const EPS = {t: {l: 'top50 — сонгосон 50 цэг', c: 'var(--ept)'}, n: {l: 'tourism_not_selected — АЖ бүсийн ойролцоо, сонгогдоогүй', c: 'var(--epn)'},
+  h: {l: 'no_tourism_high_rev — АЖ бүсээс гадуур, өндөр орлоготой', c: 'var(--eph)'},
+  /* 2026-12-03: «өгөгдлийг зассан хувилбар.xlsx»-ийн үлдсэн цэгүүд (хэрэглэгч: анхдагчаар унтраастай, саарал жижиг) */
+  o: {l: 'Бусад цэгүүд — өгөгдлийг зассан хувилбар.xlsx-ийн үлдсэн цэг', c: 'var(--ink2)'}};
+const epRk = e => e.rk === null || e.rk === undefined ? 1e9 : e.rk;
+const epInc = e => e.inc === null || e.inc === undefined ? e.rev : e.inc;
+/* ТХГН-ийн Хурдасгуур хөтөлбөрт оролцогч 17 захиргаа (2026-12-02-ны жагсаалт), нэгтгэлийн №-оор */
+const ACC = [17, 5, 6, 40, 43, 39, 24, 38, 31, 9, 15, 19, 20, 36, 34, 14, 13];
+const EXPECT = {13: 'Онон-Балж', 14: 'Хомын тал', 8: 'Горхи-Тэрэлж', 19: 'Хан Хэнтий', 36: 'Хөвсгөл', 38: 'Орхоны хөндий', 39: 'Монгол Алтай',
+  6: 'Дарьганга', 1: 'Их газрын чулуу', 9: 'Увс нуурын ай сав', 24: 'Нөмрөг', 20: 'Хангайн нуруу', 29: 'Хөгнө-Тарна', 40: 'Зэд Хантай',
+  17: 'Ачит нуур-Дэвэл арал', 5: 'Говийн их А', 43: 'Их нарт', 31: 'Отгонтэнгэр', 15: 'Улаан тайга', 34: 'Хурх-Хүйтэн',
+  42: 'Дорнод (ДЦГ-ууд)', 27: 'Хамрын хийд', 33: 'Дорнод байгаль хамгаалалтын захиргаа (ОНӨҮГ)'};
+const st = {meta: null, aimags: [], pas: [], tzs: [], adms: [], scs: [], sc2: [], sc2By: new Map(), aus: [], eps: [], fls: null, paBy: new Map(), tzBy: new Map(), admBy: new Map(), scBy: new Map(), auBy: new Map(), auEl: new Map(),
+  cx: 0, cy: 0, s: 1, fit: 1, ly: 1, show: {d: true, b: true, c: true, f: true, x: true, r1: true, r2: true, r3: true, bn: true, bb: true, be: true, hr: true, hw: true, hs: true, bm: true, u0: true, u1: true, u2: true, u3: true, um: true, o: true}, epShow: {t: true, n: false, h: false, o: false},
+  labels: true, anames: false, scOn: true, ptOn: false, logos: new Map(), hover: null, sel: null, k: 'mett', hl: null};
+/* Түншийн лого (2026-12-03, хэрэглэгч): adm.dn; цэгийн дэргэд эгнээгээр; анх унтраалттай, асаахад бүгд тод (хэрэглэгч).
+   2026-12-07: түнш — THGN_baiguulagdsan_ognoo_2026-12-07.xlsx-ийн E багана; захиргааны цэгтэй бүх давхаргад (L1, L3–L7) */
+const LG_H = 14, LG_PAD = 3, LG_GAP = 4, LG_LY = new Set([2, 4, 5, 6, 7, 8]);
+/* лого — зөвхөн дүрс (2026-12-03): дүрс 14 px (WWF-тэй ижил), үсгэн KfW/GIZ жижиг (L.dh) */
+const lgW = k => st.logos.get(k).w * st.logos.get(k).dh / st.logos.get(k).h;
+/* 2026-12-03 (хэрэглэгч): Хамрын хийд (27), Хар ямаат (37) анхдагчаар хасагдсан — зураг ба бүх статистикаас */
+const EXN = {27: 'Хамрын хийд', 37: 'Хар ямаат'};
+st.exOn = {27: false, 37: false};
+const off = a => !!a && EXN[a.no] !== undefined && !st.exOn[a.no];
+const act = () => st.adms.filter(a => !off(a));
+/* түншийн сонголт: dnSel — сонгогдсон түнш; бүгд биш бол тэдэнтэй ажилладаг захиргаа тод, бусад бүдэг (L1–L4) */
+st.dnSel = null; st.paEl = new Map();
+/* L2 «Засаг захиргааны нэгжээр» (2026-12-07): ags — 21 аймаг + нийслэл (аймаг_L2.json), agn — улсын нийт, agHl — курсор очсон аймаг */
+st.ags = []; st.agn = null; st.agHl = null;
+const dnSub = () => st.dnSel && st.dnSel.size < st.logos.size;
+const dnKeys = a => (a.dn || []).filter(k => !st.dnSel || st.dnSel.has(k));
+const dnDim = a => LG_LY.has(st.ly) && dnSub() && !dnKeys(a).length;
+const lgImg = (k, s = 1) => { const L = st.logos.get(k); return `<img src="${L.src}" alt="${esc(L.n)}" style="height:${L.dh * s}px;width:${(lgW(k) * s).toFixed(1)}px;vertical-align:middle">`; };
+/* Давхарга бүрийн бүлэг (2026-12-03 дугаарлалт). Layer 1, 2, 6: бүгд o. Layer 3 (V01): d/b/c, бусад o (бүдэг).
+   Layer 4 (Хурдасгуур): оролцогч нь онцлох бүлгээрээ (d/b/c), бусад оролцогч x, оролцоогүй нь o. Layer 5 (V02): байраар r1/r2/r3. */
+const G = a => st.ly === 4 ? (!a.acc ? 'o' : a.fv && a.fv.r === 1 ? 'f' : 'x') : st.ly === 3 ? (a.c ? 'c' : a.g)
+  : st.ly === 5 ? (a.fv ? 'r' + a.fv.r : 'o') : st.ly === 7 ? (a.bx ? a.bx.cat : 'bm') : st.ly === 8 ? (a.bx ? a.bx.ty || 'o' : 'bm') : st.ly === 9 ? uzG(a) : 'o';
+/* L6/L7-ийн «бусад 6» (35 улсын төсөвт захиргаанд ороогүй) — жижиг цэг, жижиг нэр */
+const bxOth = a => (st.ly === 7 || st.ly === 8) && a.bx && a.bx.oth;
+const oLab = g => g === 'o' && st.ly === 7 ? 'Хүсэлтгүй' : g === 'o' && st.ly === 8 ? 'БХ-ийн байр хүсээгүй' : GR[g].l;
+/* цэгийн өнгө: V02-т ландшафтын өнгө, бусад давхаргад бүлгийн өнгө */
+const colOf = a => st.ly === 5 && a.fv ? `var(--l${a.fv.ln})` : GR[G(a)].c;
+let hatch = null, hatchLn = null, selEl = null, anim = 0, hits = [];
+
+const VIS = 'Дотоод/гадаад задаргаа нь тооцоо.';
+const IND = [
+  {k: 'mett', l: 'METT онооны дундаж хувь', ty: 'ch', m: 100, d: 1, u: '%', agg: 'avg'},
+  {k: 'rank', l: 'Жишиг паркийн эрэмбэ', ty: 'rank', agg: 'none'},
+  {k: 'npa', l: 'Харьяалах ТХГН-ийн тоо', ty: 'ch', agg: 'sum'},
+  {k: 'bud', l: '2027 оны төсөв, сая ₮', ty: 'sz', d: 1, agg: 'sum'},
+  {k: 'bnat', l: 'Тухайн ТХГН орших сумдын БНАТ (2025), сая ₮', ty: 'sz', m: 1e-6, d: 1, agg: 'sum'},
+  {k: 'fee', l: 'Нэвтрэх хураамж (судалгаа), сая ₮', ty: 'sz', m: 1e-6, d: 1, agg: 'sum'},
+  {k: 'pot', l: 'Боломжит өөрийн орлого, сая ₮', ty: 'sz', m: 1e-6, d: 1, agg: 'sum'},
+  {k: 'tz', l: 'Аялал жуулчлалын бүстэй давхцсан', ty: 'fl', agg: 'cnt'},
+  {k: 'mab', l: 'Хүн ба шим мандлын нөөц газар', ty: 'fl', agg: 'cnt'},
+  {k: 'ram', l: 'Рамсарын газар', ty: 'fl', agg: 'cnt'},
+  {k: 'site', l: 'Зочны урсгал ихтэй газрын тоо', ty: 'sz', agg: 'sum'},
+  {k: 'epn', l: 'Одоо байгаа нэвтрэх цэг', ty: 'sz', agg: 'sum'},
+  {k: 'epw', l: 'Шинээр байгуулах нэвтрэх цэг', ty: 'sz', agg: 'sum'},
+  {k: 't50', l: 'top50-д орсон нэвтрэх цэг', ty: 'sz', agg: 'sum'},
+  {k: 'vis', l: 'Жуулчдын тоо (давхардсан)', ty: 'sz', agg: 'sum'},
+  {k: 'visd', l: 'Дотоодын жуулчид (давхардсан)', ty: 'sz', agg: 'sum', n: VIS},
+  {k: 'visf', l: 'Гадаадын жуулчид (давхардсан)', ty: 'sz', agg: 'sum', n: VIS},
+  {k: 'rng', l: 'Шинээр барих БХ-ийн байр', ty: 'sz', agg: 'sum'},
+  {k: 'dump', l: 'Хогийн цэг', ty: 'sz', agg: 'sum'},
+  {k: 'trk', l: 'Хогны машин, техник', ty: 'sz', agg: 'sum'},
+  /* 2026-12-03: эх файлд байхгүй захиргаа null → «мэдээлэлгүй», нийлбэр, медианд орохгүй */
+  {k: 'eqg', l: 'Тээврийн хэрэгсэл, тоног төхөөрөмжийн санхүүжилтийн дутагдал, сая ₮', ty: 'sz', m: 1e-6, d: 1, agg: 'sum'},
+  {k: 'tie', l: 'Одоо байгаа жуулчны мэдээллийн төв', ty: 'sz', agg: 'sum'},
+  {k: 'tin', l: 'Шинээр байгуулах жуулчны мэдээллийн төв', ty: 'sz', agg: 'sum'}
+];
+const has = (k, a) => a.v[k] !== null && a.v[k] !== undefined;
+/* 2026-12-07 (хэрэглэгч): 2027 оны төсөвгүй 6 захиргаа — «улсын төсвөөс санхүүждэггүй» (0 биш, null) */
+const NOBUD = new Set([4, 14, 23, 33, 34, 43]);
+/* 2026-12-07 (хэрэглэгч): БОУАӨЯ-ны харьяа, улсын төсөвт 35 захиргаа — төсөвгүй 6 ба Хамрын хийд, Хар ямаатаас бусад */
+const s35 = a => !NOBUD.has(a.no) && EXN[a.no] === undefined;
+const naTxt = (k, a) => k === 'bud' && NOBUD.has(a.no) ? 'улсын төсвөөс санхүүждэггүй' : 'мэдээлэлгүй';
+const IBY = Object.fromEntries(IND.map(i => [i.k, i]));
+const raw = (k, a) => Number(a.v[k] || 0);
+const num = (ind, a) => raw(ind.k, a) * (ind.m || 1);
+function fmtV(ind, v) {
+  if (ind.ty === 'fl') return v ? 'Тийм' : 'Үгүй';
+  if (ind.ty === 'rank') return v ? nf(v) : '–';
+  return nf(v, ind.d || 0) + (ind.u === '%' ? '%' : '');
+}
+const median = arr => { const a = [...arr].sort((x, y) => x - y), m = Math.floor(a.length / 2); return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2; };
+
+const size = () => [box.clientWidth || 1, box.clientHeight || 1];
+const local = e => { const r = box.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+const fitS = () => { const [w, h] = size(); return Math.max(st.meta.W / w, st.meta.H / h) * 1.03; };
+const clampS = s => { const f = fitS(); return Math.min(Math.max(s, f / 40), f * 1.25); };
+const toScreen = (x, y) => { const [w, h] = size(); return [(x - st.cx) / st.s + w / 2, (y - st.cy) / st.s + h / 2]; };
+const toMap = (px, py) => { const [w, h] = size(); return [st.cx + (px - w / 2) * st.s, st.cy + (py - h / 2) * st.s]; };
+function clampC() { st.cx = Math.min(Math.max(st.cx, 0), st.meta.W); st.cy = Math.min(Math.max(st.cy, 0), st.meta.H); }
+function mk(tag, attrs, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const k of Object.keys(attrs)) e.setAttribute(k, attrs[k]);
+  parent.appendChild(e);
+  return e;
+}
+async function loadData() {
+  const el = $('mapdata');
+  const txt = el ? el.textContent.trim() : '';
+  if (txt.length > 2) return JSON.parse(txt);
+  const r = await fetch('data.json');
+  if (!r.ok) throw new Error('data.json ' + r.status);
+  return r.json();
+}
+const cv = document.createElement('canvas').getContext('2d');
+const measure = (t, font) => { cv.font = font; return cv.measureText(t).width; };
+const shown = a => !off(a) && st.show[G(a)];
+
+/* ---- map drawing ---- */
+function render() {
+  const [w, h] = size(), s = st.s;
+  admCls();
+  svg.setAttribute('viewBox', [st.cx - w * s / 2, st.cy - h * s / 2, w * s, h * s].map(v => v.toFixed(1)).join(' '));
+  ov.setAttribute('viewBox', `0 0 ${w} ${h}`);
+  const hw = 6 * s;
+  hatch.setAttribute('width', hw.toFixed(2));
+  hatch.setAttribute('height', hw.toFixed(2));
+  hatchLn.setAttribute('d', `M${(hw / 2).toFixed(2)} 0V${hw.toFixed(2)}`);
+  hatchLn.setAttribute('stroke-width', (1 * s).toFixed(2));
+  let out = '';
+  if (st.anames && st.ly !== 10) {
+    for (const a of st.aimags) {
+      const [x, y] = toScreen(a.x, a.y);
+      if (x < -80 || x > w + 80 || y < -20 || y > h + 20) continue;
+      if ((a.bb[2] - a.bb[0]) / s < a.n.length * 7) continue;
+      out += `<text class="al" x="${x.toFixed(1)}" y="${y.toFixed(1)}">${esc(a.n)}</text>`;
+    }
+  }
+  const stb = $('stamp'), boxes = [[w - 56, 0, w, 140, 2], [0, 0, stb.offsetWidth + 16, stb.offsetHeight + 14, 6]], items = [], scItems = [], epItems = [];
+  const rk = {o: 0, x: 1, c: 2, b: 3, d: 4, f: 4, r3: 2, r2: 3, r1: 4};
+  const order = [...st.adms].sort((p, q) => rk[G(p)] - rk[G(q)]);
+  for (const a of order) {
+    if (st.ly === 9 || st.ly === 10 || !shown(a)) continue;
+    const [x, y] = toScreen(a.x, a.y);
+    if (x < -40 || x > w + 40 || y < -40 || y > h + 40) continue;
+    /* Layer 3 (V01) нь V02 шиг 3 шаттай (хэрэглэгч, 2026-12-03): донор том, жишиг дунд, боломжит жижиг */
+    const g = G(a), sz = st.ly === 3 ? {d: 1, b: 2, c: 3}[g] : g === 'r1' ? 1 : g === 'r2' ? 2 : g === 'r3' ? 3 : 0;
+    let big = g !== 'o' && (st.ly === 3 || g.startsWith('r') ? sz === 1 : true), mid = sz === 2 || sz === 3;
+    const faint = st.ly >= 3 && g === 'o';
+    let r = faint ? 3 : big ? 11 : sz === 2 ? 9 : sz === 3 ? 7.5 : 8.5;
+    /* L6/L7 (2026-12-03): L6 — ангиллаар том цэг; L7 — цэгийн талбай ∝ БХ-ийн байрны тоо; «бусад 6» жижиг, мэдээлэлгүй саарал */
+    const bx = (st.ly === 7 || st.ly === 8 || st.ly === 9) && !faint;
+    if (bx && st.ly === 9) { mid = false; const n = uzOf(a).n; big = n >= 10; r = g === 'um' || !n ? 7 : 3 + 3.6 * Math.sqrt(n); }
+    else if (bx) { mid = false; big = g !== 'bm' && !bxOth(a); r = g === 'bm' ? 7 : st.ly === 8 ? 6.5 * Math.sqrt(a.bx.n) : big ? 11 : 7.5; }
+    /* pl — хүрээтэй том шошго; L3-т онцлох 7 (донор + жишиг) бүгд (хэрэглэгч, 2026-12-03) */
+    items.push({a, g, x, y, r, big, mid, faint, sz, bx, pl: big || (st.ly === 3 && g === 'b') || (st.ly === 5 && g === 'r2'), p2: st.ly === 5 && g === 'r2'});
+    if (!faint) boxes.push([x - r - 1, y - r - 1, x + r + 1, y + r + 1, big ? 8 : 3]);
+  }
+  /* Layer 6: нэвтрэх цэг */
+  if (st.ly === 6) {
+    const lev = e => e.sh === 'o' ? 0 : e.sh === 't' ? 2 : 1;
+    for (const e of [...st.eps].sort((p, q) => lev(p) - lev(q) || epRk(q) - epRk(p))) {
+      if (!epVis(e)) continue;
+      const [x, y] = toScreen(e.x, e.y);
+      if (x < -20 || x > w + 20 || y < -20 || y > h + 20) continue;
+      const r = e.sh === 't' ? 8 : e.sh === 'o' ? 3.5 : 5.5;
+      epItems.push({e, x, y, r});
+      boxes.push([x - r - 1, y - r - 1, x + r + 1, y + r + 1, 4]);
+    }
+  }
+  /* Layer 3 (V01): сумын төв (7+7 хүснэгт), захиргааны цэгтэй тасархай шугамаар холбоно */
+  if ((st.ly === 3 || st.ly === 5) && st.scOn) {
+    for (const sc of st.ly === 5 ? st.sc2 : st.scs) {
+      const a = st.admBy.get(sc.no);
+      if (!shown(a) || (st.ly === 5 && !a.fv)) continue;
+      const [x, y] = toScreen(sc.x, sc.y), [ax, ay] = toScreen(a.x, a.y);
+      scItems.push({sc, a, g: G(a), x, y, ax, ay});
+      boxes.push([x - 6, y - 6, x + 6, y + 6, 4]);
+    }
+  }
+  const labs = [], ov2 = (o, b) => o[0] < b[2] && o[2] > b[0] && o[1] < b[3] && o[3] > b[1];
+  /* L2 «Засаг захиргааны нэгжээр» (2026-12-07, хэрэглэгч): аймгийн нэр аймгийн төвд — анхдагчаар бүгд харагдана (давхцвал хамгийн бага давхцалтай байр) */
+  const agLabs = [];
+  if (st.ly === 10) {
+    const pts = [];
+    for (const g of st.ags) {
+      const [x, y] = toScreen(g.cx, g.cy);
+      if (x < -80 || x > w + 80 || y < -20 || y > h + 20) continue;
+      pts.push({g, x, y});
+      boxes.push([x - 6, y - 6, x + 6, y + 6, 6]);
+    }
+    for (const p of pts) {
+      const tw = measure(p.g.n, 'bold 12.5px Arial') + 2, lh = 15, r = 6;
+      let pick = null, bestP = Infinity;
+      for (const [dx, dy] of [[r + 3, -lh / 2], [-r - 3 - tw, -lh / 2], [-tw / 2, -r - 2 - lh], [-tw / 2, r + 2], [r, -r - lh + 3], [r, r - 3], [-r - tw, -r - lh + 3], [-r - tw, r - 3]]) {
+        const b = [p.x + dx, p.y + dy, p.x + dx + tw, p.y + dy + lh];
+        let pen = (b[0] < 2 || b[1] < 2 || b[2] > w - 2 || b[3] > h - 2) ? 1e5 : 0;
+        for (const o of boxes) if (ov2(o, b)) pen += (Math.min(o[2], b[2]) - Math.max(o[0], b[0])) * (Math.min(o[3], b[3]) - Math.max(o[1], b[1])) * (o[4] || 1);
+        if (pen < bestP) { bestP = pen; pick = b; }
+        if (pen === 0) break;
+      }
+      pick[4] = 6;
+      boxes.push(pick);
+      agLabs.push({...p, b: pick});
+    }
+  }
+  /* L6/L7: нэр — L7-д хаалтанд БХ-ийн байрны тоо */
+  const aTxt = a => st.ly === 8 && a.bx && a.bx.n ? a.s + ' (' + a.bx.n + ')' : st.ly === 9 && uzOf(a).n ? a.s + ' (' + uzOf(a).n + ')' : a.s;
+  const want = [...['d', 'b', 'f', 'r1', 'c', 'x', 'r2', 'r3'].flatMap(g => items.filter(i => i.g === g)), ...items.filter(i => i.bx).sort((p, q) => q.pl - p.pl || q.r - p.r),
+    ...scItems.map(s => ({s, x: s.x, y: s.y, r: 6})), ...epItems.filter(i => i.e.sh === 't').map(i => ({ep: i.e, x: i.x, y: i.y, r: i.r})),
+    ...(st.labels ? epItems.filter(i => i.e.sh !== 't' && i.e.sh !== 'o').map(i => ({ep: i.e, x: i.x, y: i.y, r: i.r})) : []),
+    ...items.filter(i => i.g === 'o' && !i.faint && st.labels)];
+  for (const it of want) {
+    const txt = it.s ? it.s.sc.s : it.ep ? (it.ep.n.length > 30 ? it.ep.n.slice(0, 29) + '…' : it.ep.n) : aTxt(it.a);
+    const font = it.p2 ? 'italic 13px Arial' : it.pl ? 'bold 13px Arial' : it.s ? 'italic 11px Arial' : '11px Arial';
+    const tw = measure(txt, font), lw = it.pl ? tw + 20 : tw + 2, lh = it.pl ? 22 : 13, r = it.r, q = r * 0.72;
+    const cands = [[r + 4, -lh / 2], [-r - 4 - lw, -lh / 2], [-lw / 2, -r - 3 - lh], [-lw / 2, r + 3], [q + 2, -q - lh], [q + 2, q], [-q - 2 - lw, -q - lh], [-q - 2 - lw, q]];
+    if (it.pl) cands.push([r + 4, -lh / 2 - 20], [r + 4, -lh / 2 + 20], [-r - 4 - lw, -lh / 2 - 20], [-r - 4 - lw, -lh / 2 + 20], [-lw / 2, -r - 17 - lh], [-lw / 2, r + 17]);
+    let pick = null, best = null, bestP = Infinity;
+    for (const [dx, dy] of cands) {
+      const b = [it.x + dx, it.y + dy, it.x + dx + lw, it.y + dy + lh];
+      const out = b[0] < 2 || b[1] < 2 || b[2] > w - 2 || b[3] > h - 2;
+      let pen = 0;
+      for (const o of boxes) if (ov2(o, b)) pen += (Math.min(o[2], b[2]) - Math.max(o[0], b[0])) * (Math.min(o[3], b[3]) - Math.max(o[1], b[1])) * (o[4] || 1);
+      if (!out && pen === 0) { pick = b; break; }
+      if (it.pl && pen + (out ? 1e6 : 0) < bestP) { bestP = pen + (out ? 1e6 : 0); best = b; }
+    }
+    if (!pick && it.pl && !(st.ly >= 3 && w < 700)) pick = best;
+    if (!pick) continue;
+    pick[4] = it.pl ? 6 : 1;
+    boxes.push(pick);
+    labs.push({it, b: pick});
+  }
+  /* түншийн лого: тод цэгүүд эхэлж байрлана; давхцалгүй байр олдохгүй бол хамгийн бага давхцалтай байрыг авна (үргэлж харагдана) */
+  const lgs = [];
+  if (LG_LY.has(st.ly) && st.ptOn) {
+    const hasLg = i => dnKeys(i.a).length > 0;
+    for (const it of [...items.filter(i => hasLg(i) && !i.faint), ...items.filter(i => hasLg(i) && i.faint)]) {
+      const ks = dnKeys(it.a), lw = ks.reduce((x, k) => x + lgW(k), 0) + LG_GAP * (ks.length - 1) + 2 * LG_PAD, lh = LG_H + 2 * LG_PAD, r = it.r;
+      const cands = [[-lw / 2, r + 3], [-lw / 2, -r - 3 - lh], [r + 4, -lh / 2], [-r - 4 - lw, -lh / 2], [-lw / 2, r + 3 + lh + 2], [-lw / 2, -r - 5 - 2 * lh], [r + 2, r], [-r - 2 - lw, r], [r + 2, -r - lh], [-r - 2 - lw, -r - lh]];
+      let pick = null, bestP = Infinity;
+      for (const [dx, dy] of cands) {
+        const b = [it.x + dx, it.y + dy, it.x + dx + lw, it.y + dy + lh];
+        let pen = (b[0] < 2 || b[1] < 2 || b[2] > w - 2 || b[3] > h - 2) ? 1e6 : 0;
+        for (const o of boxes) if (ov2(o, b)) pen += (Math.min(o[2], b[2]) - Math.max(o[0], b[0])) * (Math.min(o[3], b[3]) - Math.max(o[1], b[1])) * (o[4] || 1);
+        if (pen < bestP) { bestP = pen; pick = b; }
+        if (pen === 0) break;
+      }
+      pick[4] = 2;
+      boxes.push(pick);
+      lgs.push({it, b: pick});
+    }
+  }
+  hits = [];
+  for (const {g, x, y, b} of agLabs) {
+    const X = x.toFixed(1), Y = y.toFixed(1), on = (st.sel && st.sel.g === g) || st.agHl === g;
+    out += g.ub ? `<rect class="agc" x="${(x - 5).toFixed(1)}" y="${(y - 5).toFixed(1)}" width="10" height="10" rx="1.5"/>` : `<circle class="agc" cx="${X}" cy="${Y}" r="4.5"/>`;
+    out += `<text class="agl${on ? ' hl' : ''}" x="${(b[0] + 1).toFixed(1)}" y="${((b[1] + b[3]) / 2).toFixed(1)}">${esc(g.n)}</text>`;
+    if (on) out += `<circle class="ring" cx="${X}" cy="${Y}" r="8.5"/>`;
+    hits.push({ag: g, b: [x - 8, y - 8, x + 8, y + 8]}, {ag: g, b});
+  }
+  const selA = st.sel && st.sel.a, hovA = st.hover && st.hover.kind === 'a' ? st.hover.a : null, hovSc = st.hover && st.hover.sc;
+  for (const s of scItems) out += `<path class="lk" d="M${s.ax.toFixed(1)} ${s.ay.toFixed(1)}L${s.x.toFixed(1)} ${s.y.toFixed(1)}" style="stroke:${colOf(s.a)}"/>`;
+  for (const s of scItems) {
+    const X = s.x.toFixed(1), Y = s.y.toFixed(1);
+    out += `<circle class="scd" cx="${X}" cy="${Y}" r="5" style="stroke:${colOf(s.a)}"/><circle class="scc" cx="${X}" cy="${Y}" r="1.8"/>`;
+    if (s.sc === hovSc) out += `<circle class="ring" cx="${X}" cy="${Y}" r="8.5"/>`;
+    hits.push({a: s.a, sc: s.sc, b: [s.x - 7, s.y - 7, s.x + 7, s.y + 7]});
+  }
+  for (const it of items) {
+    const {a, g, x, y, r} = it, X = x.toFixed(1), Y = y.toFixed(1), c = colOf(a), dm = dnDim(a);
+    if (dm) out += '<g opacity=".25">';
+    if (it.faint) out += `<circle class="df" cx="${X}" cy="${Y}" r="3"/>`;
+    else if (it.bx) out += (it.big ? `<circle cx="${X}" cy="${Y}" r="${(r + 6).toFixed(1)}" style="fill:${c};opacity:.22"/>` : '')
+      + `<circle cx="${X}" cy="${Y}" r="${r.toFixed(1)}" style="fill:${c};stroke:var(--panel);stroke-width:${it.big ? 2 : 1.6}${g === 'bm' ? ';fill-opacity:.7' : ''}"/><text class="dn${r >= 11 ? ' big' : ''}${g === 'be' || g === 'hw' || g === 'u1' ? ' dk' : ''}" x="${X}" y="${Y}">${a.lb}</text>`;
+    else if (g === 'c' && !it.big) out += `<rect x="${(x - r).toFixed(1)}" y="${(y - r).toFixed(1)}" width="${2 * r}" height="${2 * r}" rx="3" style="fill:var(--can);fill-opacity:.6;stroke:var(--panel);stroke-width:1.6"/><text class="dn dk" x="${X}" y="${Y}">${a.lb}</text>`;
+    else if (g === 'c') out += `<rect x="${(x - 16).toFixed(1)}" y="${(y - 16).toFixed(1)}" width="32" height="32" rx="7" style="fill:var(--can);opacity:.22"/><rect x="${(x - 10.5).toFixed(1)}" y="${(y - 10.5).toFixed(1)}" width="21" height="21" rx="4" style="fill:var(--can);stroke:var(--panel);stroke-width:2"/><text class="dn big dk" x="${X}" y="${Y}">${a.lb}</text>`;
+    else if (it.big) out += `<circle cx="${X}" cy="${Y}" r="17" style="fill:${c};opacity:.22"/><circle cx="${X}" cy="${Y}" r="11" style="fill:${c};stroke:var(--panel);stroke-width:2"/><text class="dn big" x="${X}" y="${Y}">${a.lb}</text>`;
+    else if (it.mid) out += `<circle cx="${X}" cy="${Y}" r="${r}" style="fill:${c};fill-opacity:${it.sz === 2 ? .85 : .6};stroke:var(--panel);stroke-width:1.6"/><text class="dn" x="${X}" y="${Y}">${a.lb}</text>`;
+    else out += `<circle class="dt" cx="${X}" cy="${Y}" r="${r}"/><text class="dn" x="${X}" y="${Y}">${a.lb}</text>`;
+    if (a === selA || (a === hovA && !hovSc)) out += `<circle class="ring" cx="${X}" cy="${Y}" r="${(it.faint ? 6 : g === 'c' ? r + 4.5 : r + 3.5).toFixed(1)}"/>`;
+    if (dm) out += '</g>';
+    const hr = Math.max(r + 2, 7);
+    hits.push({a, b: [x - hr, y - hr, x + hr, y + hr]});
+  }
+  /* L8: ТХГН бүрийн үнэт зүйлийн тооны тэмдэг + ТХГН-ий нэр (анхдагчаар харагдана; давхцвал алгасна) */
+  if (st.ly === 9) {
+    const bs = [];
+    for (const s of st.uzs) {
+      if (!uzVis(s)) continue;
+      const [x, y] = toScreen(s.x, s.y);
+      if (x < -20 || x > w + 20 || y < -20 || y > h + 20) continue;
+      const u = uzL(s.v), rr = u.n >= 10 ? 9 : 7.5;
+      bs.push({s, u, c: uzCl(u.pc), x, y, rr});
+      boxes.push([x - rr - 1, y - rr - 1, x + rr + 1, y + rr + 1, 4]);
+    }
+    const ulab = [];
+    if (st.uzLab) for (const it of [...bs].sort((p, q) => q.u.pc - p.u.pc || q.u.n - p.u.n)) {
+      const tw = measure(it.s.n, '11px Arial') + 2, lh = 13, r = it.rr;
+      for (const [dx, dy] of [[r + 3, -lh / 2], [-r - 3 - tw, -lh / 2], [-tw / 2, -r - 2 - lh], [-tw / 2, r + 2], [r, -r - lh + 2], [r, r - 2], [-r - tw, -r - lh + 2], [-r - tw, r - 2]]) {
+        const b = [it.x + dx, it.y + dy, it.x + dx + tw, it.y + dy + lh];
+        if (b[0] < 2 || b[1] < 2 || b[2] > w - 2 || b[3] > h - 2 || boxes.some(o => ov2(o, b))) continue;
+        b[4] = 1; boxes.push(b); ulab.push({it, b}); break;
+      }
+    }
+    for (const {s, u, c, x, y, rr} of bs) {
+      const X = x.toFixed(1), Y = y.toFixed(1);
+      out += `<circle class="uzb" cx="${X}" cy="${Y}" r="${rr}" style="fill:${GR[c].c}"/><text class="uzn${c === 'u1' ? ' dk' : ''}" x="${X}" y="${Y}">${u.n}</text>`;
+      if ((st.sel && st.sel.s === s) || (st.hover && st.hover.s === s)) out += `<circle class="ring" cx="${X}" cy="${Y}" r="${rr + 3.5}"/>`;
+      hits.push({us: s, b: [x - rr - 1, y - rr - 1, x + rr + 1, y + rr + 1]});
+    }
+    for (const {it, b} of ulab) { out += `<text class="lb" x="${(b[0] + 1).toFixed(1)}" y="${((b[1] + b[3]) / 2).toFixed(1)}">${esc(it.s.n)}</text>`; hits.push({us: it.s, b}); }
+  }
+  const selE = st.sel && st.sel.kind === 'e' ? st.sel.e : null, hovE = st.hover && st.hover.kind === 'e' ? st.hover.e : null;
+  for (const {e, x, y, r} of epItems) {
+    const X = x.toFixed(1), Y = y.toFixed(1);
+    out += `<circle class="ep" cx="${X}" cy="${Y}" r="${r}" style="fill:${alOn() ? ALC[e.l1] : EPS[e.sh].c}${e.sh === 'o' ? ';fill-opacity:.7;stroke-width:1' : ''}"/>` + (e.sh === 't' ? `<text class="epn" x="${X}" y="${Y}">${e.rk}</text>` : '');
+    if (e === selE || e === hovE) out += `<circle class="ring" cx="${X}" cy="${Y}" r="${(r + 3.5).toFixed(1)}"/>`;
+    const hr = Math.max(r + 2, 7);
+    hits.push({e, b: [x - hr, y - hr, x + hr, y + hr]});
+  }
+  /* лого нь байнгын HTML элемент (render бүрт дахин ачаалахгүй): зөвхөн байрлал, харагдацыг шинэчилнэ */
+  for (const a of st.adms) if (a.lgEl) a.lgEl.style.display = 'none';
+  for (const {it, b} of lgs) {
+    const s = it.a.lgEl.style;
+    s.display = 'flex'; s.left = b[0].toFixed(1) + 'px'; s.top = b[1].toFixed(1) + 'px'; s.opacity = 1;
+    hits.push({a: it.a, b});
+  }
+  for (const {it, b} of labs) {
+    const my = ((b[1] + b[3]) / 2).toFixed(1);
+    if (it.s) { out += `<text class="scl" x="${(b[0] + 1).toFixed(1)}" y="${my}">${esc(it.s.sc.s)}</text>`; hits.push({a: it.s.a, sc: it.s.sc, b}); continue; }
+    if (it.ep) { out += `<text class="lb" x="${(b[0] + 1).toFixed(1)}" y="${my}">${esc(it.ep.n.length > 30 ? it.ep.n.slice(0, 29) + '…' : it.ep.n)}</text>`; hits.push({e: it.ep, b}); continue; }
+    const ldm = dnDim(it.a);
+    if (ldm) out += '<g opacity=".3">';
+    /* 2026-12-07 (хэрэглэгч): L4-ийн 2-р байр — ижил хүрээ, 13px italic, дэвсгэр ландшафтын өнгө ууссан */
+    if (it.p2) out += `<rect class="pill" x="${b[0].toFixed(1)}" y="${b[1].toFixed(1)}" width="${(b[2] - b[0]).toFixed(1)}" height="22" rx="11" style="stroke:${colOf(it.a)}"/>`
+      + `<rect x="${b[0].toFixed(1)}" y="${b[1].toFixed(1)}" width="${(b[2] - b[0]).toFixed(1)}" height="22" rx="11" style="fill:${colOf(it.a)};fill-opacity:.22;stroke:none"/>`
+      + `<text class="pt pt2" x="${(b[0] + 10).toFixed(1)}" y="${my}">${esc(aTxt(it.a))}</text>`;
+    else if (it.pl) out += `<rect class="pill" x="${b[0].toFixed(1)}" y="${b[1].toFixed(1)}" width="${(b[2] - b[0]).toFixed(1)}" height="22" rx="11" style="stroke:${colOf(it.a)}"/><text class="pt" x="${(b[0] + 10).toFixed(1)}" y="${my}">${esc(aTxt(it.a))}</text>`;
+    else out += `<text class="lb" x="${(b[0] + 1).toFixed(1)}" y="${my}">${esc(aTxt(it.a))}</text>`;
+    if (ldm) out += '</g>';
+    hits.push({a: it.a, b});
+  }
+  const mpp = s * st.meta.U;
+  let km = 1;
+  for (const n of [1, 2, 5, 10, 20, 50, 100, 200, 500]) if (n * 1000 / mpp <= 110) km = n;
+  const len = km * 1000 / mpp;
+  out += `<g class="sb" transform="translate(12 ${Math.round(h - 14)})"><path d="M0 -6V0H${len.toFixed(1)}V-6"/><text x="${(len + 8).toFixed(1)}" y="-3">${km} км</text></g>`;
+  ov.innerHTML = out;
+  placePop();
+}
+function dropHover() { svg.style.cursor = ''; if (st.hover) { st.hover = null; tip.style.display = 'none'; } }
+function zoomAt(px, py, k) {
+  dropHover();
+  const [mx, my] = toMap(px, py), [w, h] = size(), ns = clampS(st.s / k);
+  st.cx = mx - (px - w / 2) * ns;
+  st.cy = my - (py - h / 2) * ns;
+  st.s = ns;
+  clampC();
+  render();
+}
+function flyTo(tx, ty, ts, done) {
+  cancelAnimationFrame(anim);
+  dropHover();
+  ts = clampS(ts);
+  if (reduce) { st.cx = tx; st.cy = ty; st.s = ts; clampC(); render(); if (done) done(); return; }
+  const x0 = st.cx, y0 = st.cy, s0 = st.s, t0 = performance.now(), D = 450;
+  const step = now => {
+    const t = Math.min(1, (now - t0) / D), k = t < 0.5 ? 2 * t * t : 1 - ((-2 * t + 2) ** 2) / 2;
+    st.s = s0 * Math.pow(ts / s0, k);
+    st.cx = x0 + (tx - x0) * k;
+    st.cy = y0 + (ty - y0) * k;
+    render();
+    if (t < 1) anim = requestAnimationFrame(step); else if (done) done();
+  };
+  anim = requestAnimationFrame(step);
+}
+function fitBox(bb, pad, done) {
+  const [w, h] = size(), bw = Math.max(bb[2] - bb[0], 400), bh = Math.max(bb[3] - bb[1], 400);
+  flyTo((bb[0] + bb[2]) / 2, (bb[1] + bb[3]) / 2, Math.max(bw / (w * (1 - 2 * pad)), bh / (h * (1 - 2 * pad))), done);
+}
+const home = () => flyTo(st.meta.W / 2, st.meta.H / 2, fitS());
+
+/* ---- popup, tooltip ---- */
+function popHtml(sel) {
+  if (sel.kind === 'g') return agPop(sel.g);
+  if (sel.kind === 'a') {
+    const a = sel.a, gk = G(a), g = GR[gk], v = k => raw(k, a), na = t => `<span class="na">${t}</span>`, sc = st.scBy.get(a.no) || st.sc2By.get(a.no);
+    const gl = st.ly >= 7 ? (gk === 'o' ? oLab('o') : g.one) + (st.ly <= 8 && a.bx && a.bx.oth ? ' · бусад 6' : '')
+      : st.ly === 5 && a.fv ? g.one + ' · ' + st.fls.ls.find(l => l.n === a.fv.ln).l : g.one ? g.one
+      : st.ly <= 2 || st.ly === 6 ? 'Хамгаалалтын захиргаа' : g.l;
+    /* ТХГН: захиргааны хэсгүүдээр (аймгийн хилээр хуваасан бол аль аймгийн хэсэг вэ) */
+    const pas = a.pt ? 'Хамрын хийд (орон нутгийн ТХГН)' : (st.auBy.get(a.no) || []).map(u => { const p = st.paBy.get(u.pid);
+      /* 2026-12-08 (хэрэглэгч): L1-д захиргаадын хооронд хуваагдсан ТХГН-ийн бүтэн талбай, бусад захиргааны хариуцах хэсэг */
+      const oth = st.ly === 2 && u.part ? st.aus.filter(x => x.pid === u.pid && x.no !== u.no).sort((x, y) => (x.no === p.a ? 0 : 1) - (y.no === p.a ? 0 : 1)) : [];
+      if (oth.length) return `<b>${esc(p.n)}</b> <span class="s">${esc(p.ab)}</span> — нийт <b>${nf(p.ha)} га</b> талбайтай.<br>Үүнээс хариуцаж буй нь <b>${nf(u.ha)} га</b> (${esc(u.part.join(', '))} хэсэг), `
+        + oth.map(x => { const b = st.admBy.get(x.no); return `${esc(b.s)} хамгаалалтын захиргаа хариуцаж буй ${nf(x.ha)} га (${esc(x.part.join(', '))} хэсэг)`; }).join(', ')
+        + '.'
+        + `<div class="s" style="margin:1px 0 5px">Анх хамгаалалтад авсан: <b>${p.yr} он</b>${p.ug ? ' · УИХ-ын тогтоол: ' + esc(p.ug) : ''}${p.tb ? '<br>Тайлбар: ' + esc(p.tb) : ''}</div>`;
+      return esc(p.n) + (u.part ? ` <b>(${esc(u.part.join(', '))} хэсэг)</b>` : '') + ' <span class="s">' + esc(p.ab) + (u.part ? ' · ' + nf(u.ha) + ' га' : '') + '</span>'
+        /* 2026-12-07 (хэрэглэгч): байгуулагдсан он, УИХ-ын тогтоол, тайлбар — THGN_baiguulagdsan_ognoo_2026-12-07.xlsx */
+        + `<div class="s" style="margin:1px 0 5px">Анх хамгаалалтад авсан: <b>${p.yr} он</b>${p.ug ? ' · УИХ-ын тогтоол: ' + esc(p.ug) : ''}${p.tb ? '<br>Тайлбар: ' + esc(p.tb) : ''}</div>`; }).join('');
+    const hr = k => a.v[k] === null || a.v[k] === undefined ? na('А/688-д байхгүй') : nf(a.v[k]);
+    const bx = a.bx, bld = [['bno', 'огт байргүй'], ['bbad', 'шаардлага хангахгүй'], ['bext', 'өргөтгөл хүссэн']].filter(x => v(x[0]));
+    const yes = (on, extra) => on ? '<b>Тийм</b>' + (extra ? ' — ' + extra : '') : 'Үгүй';
+    const sec = [
+      ['1. Ерөнхий мэдээлэл', [['Аймаг', esc(a.am.join(', '))], ['ТХГН', pas], ['Талбай', a.ha ? nf(a.ha) + ' га' : na('хилгүй, цэгээр')],
+        /* донорын сонгосон 2-т эрэмбийн мөр харуулахгүй (хэрэглэгч, 2026-12-03) */
+        a.g === 'd' ? null : ['Жишиг паркийн эрэмбэ', v('rank') ? nf(v('rank')) : na('эрэмбэлэгдээгүй')],
+        ['МЕТТ дундаж', nf(v('mett') * 100, 1) + '%'], ['Хурдасгуур хөтөлбөрт оролцогч', a.acc ? '<b>Тийм</b>' : 'Үгүй']]],
+      ['2. Санхүүгийн нөхцөл', [['2027 оны төсөв, сая ₮', has('bud', a) ? nf(v('bud'), 1) : na(naTxt('bud', a))], ['Тухайн ТХГН орших сумдын БНАТ (2025), сая ₮', nf(v('bnat') / 1e6, 1)],
+        ['Нэвтрэх хураамж - (ХЗ өөрөө тодорхойлсон), сая ₮', nf(v('fee') / 1e6, 1)], ['Боломжит өөрийн орлого, сая ₮', nf(v('pot') / 1e6, 1)]]],
+      ['3. Хүний нөөц (А/688 орон тоо)', [['Мэргэжилтэн', hr('hrs')], ['Байгаль хамгаалагч', hr('hrr')], ['Бусад албан хаагч (ХЗ-ны даргыг оруулаад)', hr('hro')], ['Нийт', '<b>' + hr('hrt') + '</b>']]],
+      /* 4, 5-ыг нэгтгэсэн (хэрэглэгч, 2026-12-03): «байр.xlsx»-ийн задаргаа, эх сурвалж, тайлбар; файлд байхгүй бол «мэдээлэлгүй» */
+      ['4. Захиргааны байр ба байгаль хамгаалагчийн байр (2026.03 судалгаа)', bx ? [
+        ['Захиргааны байр шинэчлэх', yes(bld.length, bld.map(x => x[1]).join(', '))],
+        ['Шинэ байгаль хамгаалагчийн байр', yes(v('rng'), nf(v('rng')) + ' байр')],
+        ...[['br', 'БХ-ийн байр'], ['bw', 'БХ-ийн ажлын байр'], ['bs', 'БХ-ийн хоноглох байр']].filter(x => bx[x[0]]).map(x => [`<span class="ind">${x[1]}</span>`, nf(bx[x[0]])]),
+        ['Маягтын эх сурвалж', esc(bx.src || '')],
+        bx.oth ? ['Тэмдэглэл', '35 улсын төсөвт захиргаанд ороогүй (гол тоонд нэмээгүй)'] : null,
+        ['<b>Тайлбар:</b> ' + (bx.note ? esc(bx.note) : na('байхгүй'))]
+      ] : [['Захиргааны байр шинэчлэх', na('мэдээлэлгүй')], ['Шинэ байгаль хамгаалагчийн байр', na('мэдээлэлгүй')]]],
+      /* 2026-12-07 (хэрэглэгч): хуучин 7-р бүлгийг 4-ийн ард (5); хог 5→6, аялал жуулчлал 6→7 */
+      ['5. Тээврийн хэрэгсэл, тоног төхөөрөмжийн санхүүжилтийн дутагдал', [['Нийт, ₮', has('eqg', a) ? '<b>' + nf(v('eqg')) + '</b>' : na('мэдээлэлгүй')]]],
+      ['6. Хог хаягдлын менежмент сайжруулах хүсэлт', [['Сумын төв', sc ? esc(sc.s + ', ' + sc.am) : na('мэдээлэлгүй')],
+        ['Хогийн цэг', nf(v('dump'))], ['Хог шатаах зуух', nf(v('inc'))], ['Ангилан ялгах', yes(v('sort'))],
+        ['Хогны машин, техник', nf(v('trk'))], ['Олон зориулалттай машин (хог зөөхөд)', nf(v('mul'))]]],
+      ['7. Аялал жуулчлалын нөхцөл', [['Жуулчдын тоо (давхардсан тоогоор), нийт', '<b>' + nf(v('vis')) + '</b>'],
+        ['<span class="ind">дотоод</span>', nf(v('visd'))], ['<span class="ind">гадаад</span>', nf(v('visf'))],
+        ['Зочны урсгал ихтэй газруудын тоо', nf(v('site'))], ['Одоо байгаа нэвтрэх цэгийн тоо', nf(v('epn'))],
+        ['Шинээр байгуулах нэвтрэх цэгийн тоо', nf(v('epw'))], ['top50-д орсон нэвтрэх цэгийн тоо', nf(v('t50'))], ['Засгийн газраас баталсан аялал жуулчлалын бүстэй давхцсан', yes(v('tz'))],
+        ['Хүн ба шим мандлын нөөц газар', yes(v('mab'))], ['Рамсарын конвенциор хамгаалагдсан газар', yes(v('ram'))]]],
+      /* 2026-12-03: ТХГ_тоног_төхөөрөмжийн_дутагдал.xlsx (I «НИЙТ, ₮»), Мэдээллийн_төв_2026-12-02.xlsx; эх файлд байхгүй бол «мэдээлэлгүй» */
+      ['8. Жуулчны мэдээллийн төв', has('tie', a) ? [
+        ['Одоо байгаа, нийт', '<b>' + nf(v('tie')) + '</b>'],
+        ...[['tie1', 'бие даасан төв'], ['tie2', 'захиргааны байр доторх өрөө'], ['tie3', 'БХ-ийн байр, нэвтрэх цэгт']]
+          .filter(x => v(x[0])).map(x => [`<span class="ind">${x[1]}</span>`, nf(v(x[0]))]),
+        ['Шинээр байгуулах, нийт', '<b>' + nf(v('tin')) + '</b>'],
+        ...[['tin1', 'шинэ бие даасан төв'], ['tin2', 'мэдээллийн төвтэй захиргааны шинэ байр'], ['tin3', 'музей, үзмэрийн танхим'], ['tin4', 'мэдээллийн төвтэй БХ-ийн шинэ байр']]
+          .filter(x => v(x[0])).map(x => [`<span class="ind">${x[1]}</span>`, nf(v(x[0]))])
+      ] : [['Одоо байгаа', na('мэдээлэлгүй')], ['Шинээр байгуулах', na('мэдээлэлгүй')]]],
+      /* 2026-12-07: THGN_baiguulagdsan_ognoo_2026-12-07.xlsx-ийн E багана — түнш байгууллагын лого, нэр */
+      ['9. Хамтран ажиллагч донорууд', a.dn ? [[a.dn.map(k => `<span class="pdn">${lgImg(k, 1.4)}${esc(st.logos.get(k).n)}</span>`).join('')]] : [[na('бүртгэлгүй')]]],
+      /* 2026-12-03: «5.1 Site value.xlsx» — хамгааллын үнэт зүйл (нийлбэр + бүх жагсаалт) */
+      ['10. Хамгааллын үнэт зүйл (5.1 Site value)', a.uz ? (() => { const L = a.uz, c = f => L.filter(f).length, det = c(v => v[6] === 'доройтож буй');
+        return [['Нийт үнэт зүйл', '<b>' + L.length + '</b>'],
+          ['Төрлөөр', UZT.filter(k => c(v => (v[1] || '—') === k)).map(k => esc(k === '—' ? 'тодорхойгүй' : k) + ' ' + c(v => (v[1] || '—') === k)).join(' · ')],
+          ['Маш чухал / чухал', c(v => v[4] === 'маш чухал ач холбогдолтой') + ' / ' + c(v => v[4] === 'чухал ач холбогдолтой')],
+          ['ТХГН-ийг анх байгуулах үндэслэл болсон', c(v => v[3] === 'тийм')],
+          ['Төлөв: сайн / дунд / муу', c(v => v[5] === 'сайн') + ' / ' + c(v => v[5] === 'дунд') + ' / <b>' + c(v => v[5] === 'муу') + '</b>'],
+          ['Чиг: сайжирч / тогтвортой / доройтож', c(v => v[6] === 'сайжирч буй') + ' / ' + c(v => v[6] === 'тогтвортой') + ' / <b>' + det + '</b> (' + Math.round(100 * det / L.length) + '%)'],
+          ['Мониторинг хийдэггүй', c(v => v[7] === 'үгүй')],
+          [`<details><summary>Үнэт зүйлийн жагсаалт (${L.length})</summary>` + L.map(v => `<div style="margin:3px 0;line-height:1.35"><b>${esc(v[0])}</b> <span class="s">${esc(v[1] || 'төрөл тодорхойгүй')} · ${esc(v[2] || '')}</span><br><span class="s">төлөв: ${esc(v[5] || '—')} · чиг: </span>${v[6] === 'доройтож буй' ? '<b style="color:var(--k7)">доройтож буй</b>' : `<span class="s">${esc(v[6] || '—')}</span>`}<span class="s">${v[4] === 'маш чухал ач холбогдолтой' ? ' · маш чухал' : ''}${v[7] === 'үгүй' ? ' · мониторинггүй' : ''}</span></div>`).join('') + '</details>']]; })() : [[na('мэдээлэлгүй')]]]
+    ];
+    /* 2026-12-07: Focal Parks — «Focal_10_sites_ranked_2026-12-07_last.xlsx» «10 газар – эрэмбэ» (10 захиргаа) */
+    /* 2026-12-07 (хэрэглэгч): L1 (st.ly 2)-д 11-р бүлгийг харуулахгүй */
+    if (a.fv && st.ly !== 2) {
+      const f = a.fv, L = st.fls.ls.find(l => l.n === f.ln), top = st.adms.find(x => x.fv && x.fv.ln === f.ln && x.fv.r === 1);
+      sec.push(['11. Жишиг ТХГН-ийн боломжит хувилбар (Focal Parks)', [['Focal газар', esc(f.nm)],
+        ['Ландшафт', `<span class="sw" style="background:var(--l${f.ln});vertical-align:-2px"></span> ${esc(L.l)}`],
+        ['Ландшафт доторх эрэмбэ', '<b>' + f.r + ' — ' + esc(f.stt) + '</b>'], ['10 газрын эрэмбэ', nf(f.rk)], ['НИЙТ оноо (0–100)', '<b>' + nf(f.sc, 1) + '</b>'],
+        f.r > 1 && top ? ['Ландшафтын focal-аас зөрүү', nf(f.dz, 1) + ' <span class="s">(' + esc(top.fv.nm) + ')</span>'] : null,
+        ...st.fls.crit.map((c, i) => [`<span class="ind">${esc(c)} (${st.fls.w[i]}%)</span>`, nf(f.c[i], 1)]),
+        ['Донор (албан эх сурвалж)', esc(f.don || '—')]]]);
+    }
+    return `<div class="ph"><i class="nb g-${gk}"${st.ly === 5 && a.fv ? ` style="background:var(--l${a.fv.ln})"` : ''}>${a.lb}</i>${esc(a.s)}</div><div class="pg" style="color:${st.ly === 5 && a.fv ? 'var(--ink2)' : g.c}">${esc(gl)}</div><div class="pf">${esc(a.n)}</div>`
+      + sec.map(s => `<div class="ps">${s[0]}</div><table>${s[1].filter(Boolean).map(r => r.length === 1 ? `<tr><td colspan="2" style="width:auto;color:var(--ink);text-align:left;line-height:1.4">${r[0]}</td></tr>` : `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table>`).join('');
+  }
+  if (sel.kind === 'u') return uzPop(sel.s);
+  if (sel.kind === 'e') {
+    /* 2026-12-03: 50 цэгийн 3 давхаргат зургийн цонхны формат (TXGN_nevtrekh_tseg_3_layer.html, «өгөгдлийг зассан хувилбар»),
+       дээр нь entrance_points_selection.xlsx-ийн жагсаалт, rank (хэрэглэгч: top50, rank хэвээр) */
+    const e = sel.e, x = e.xi, a = st.admBy.get(e.no), yn = v => v ? '<b>Тийм</b>' : 'Үгүй';
+    const NA = '<span class="na">Мэдээлэлгүй</span>', V = v => v === null || v === undefined || v === '' ? NA : esc(v);
+    const N0 = v => v === null || v === undefined || v === '' ? NA : nf(v, v % 1 ? 1 : 0), M = v => nf(v, v % 1 ? 2 : 0);
+    const top = e.sh === 'o' ? [['Жагсаалт', 'Бусад цэгүүд (entrance_points_selection.xlsx-д ороогүй)'], ['Одоогийн/төлөвлөсөн орлого, сая ₮', M(e.rev)]]
+      : [['Жагсаалт', esc(EPS[e.sh].l.split(' — ')[0])], ['Эрэмбэ (rank)', '<b>' + nf(e.rk) + '</b>'],
+      ['Одоогийн орлого (revenue), сая ₮', M(e.rev) + (e.rev0 !== undefined ? ` <span class="s">(файлд ${M(e.rev0)})</span>` : '')],
+      ['Өсөлттэй орлого (increased_rev), сая ₮', M(e.inc) + (e.inc0 !== undefined ? ` <span class="s">(файлд ${M(e.inc0)})</span>` : '')],
+      ['АЖ бүсийн ойролцоо (tour_dummy_near)', yn(e.tz)]];
+    const s = [];
+    if (x.a1) {
+      s.push(['А_1 (50 цэгийн шинжилгээ)', esc(x.a1)]);
+      if (x.a1sc !== null && x.a1sc !== undefined) s.push(['Нийлмэл оноо', nf(x.a1sc, 1) + ` <span class="s">(Ж1 ${x.a1r[0] === null ? '— → 81' : x.a1r[0]} · Ж2 ${x.a1r[1]} · Ж3 ${x.a1r[2]})</span>`]);
+      s.push(['Нэмэгдэх орлого, ₮', N0(x.addv) + ` <span class="s">(${x.cat === 'Шар' ? 'сайжруулснаар' : 'шинээр байгуулснаар'})</span>`]);
+      if (x.tier) s.push(['Дэд бүтцийн ангилал', esc(x.tier)]);
+    }
+    if (x.e1) s.push(['E_1 байр', esc(x.e1.join(', '))]);
+    const r = [['ID', esc(x.id)], ['Захиргаа', `${a.lb}. ${esc(x.adm)}`], ['ТХГН', esc(x.pa)], ['Үндсэн төлөв', V(x.st)],
+      ['Жилийн орлого, ₮', N0(x.rv) + ` <span class="s">(${V(x.rt)})</span>`], ['Жилд зочлох хүн (дотоод)', N0(x.dom)], ['Жилд зочлох хүн (гадаад)', N0(x.fr)],
+      ['Суудлын машин', N0(x.car)], ['Ачааны машин', N0(x.trk)], ['Цэгийн хэлбэр', V(x.frm)], ['Замын хаалт', x.ex ? V(x.gate) : NA], ['Зам', V(x.road)],
+      ['Сүлжээ', V(x.net)], ['Эрчим хүч', V(x.pow)], ['Төлбөр хураах', V(x.pay)], ['ТХГН-тэй давхцах бүс', V(x.zone)], ['STAR оноо (ТХГН)', V(x.star)], ['UTM', V(x.utm)]];
+    const tb = (rows, bg) => rows.map(q => `<tr${bg ? ` style="background:${bg}"` : ''}><td>${q[0]}</td><td>${q[1]}</td></tr>`).join('');
+    const notes = [...x.notes, ...(e.n0 ? [`Нэрийг засварласан өгөгдлөөр («${e.n0}» → «${e.n}»).`] : []),
+      ...(e.rev0 !== undefined ? ['Орлогыг засварласан өгөгдлөөр (утсаар тодруулсан); өсөлттэй орлогыг файлын харьцаагаар.'] : []),
+      ...(!x.ex ? ['Шинэ цэгийн дэд бүтэц, төлбөрийн хэлбэр нь төлөвлөсөн нөхцөл.'] : [])];
+    return `<div class="ph"><span class="sw" style="background:${EPS[e.sh].c};border-radius:7px"></span>${esc(e.n)}</div><div class="pg">${esc(EPS[e.sh].l)}</div>`
+      + `<div class="ps">${e.sh === 'o' ? 'өгөгдлийг зассан хувилбар.xlsx' : 'entrance_points_selection.xlsx'}</div><table>${tb(top)}</table>`
+      + `<div class="ps">50 цэгийн шинжилгээний мэдээлэл</div><table>${tb(s, 'var(--hov)')}${tb(r)}</table>`
+      + notes.map(n => `<div class="s" style="margin-top:4px">${esc(n)}</div>`).join('');
+  }
+  if (sel.kind === 'p') {
+    const p = sel.p;
+    return `<div class="ph">${esc(p.n)}</div><div class="pg">${esc(p.ab)} · ${act().length} захиргаанд хамаарахгүй</div><table><tr><td>Талбай</td><td>${nf(p.ha)} га</td></tr><tr><td>Аймаг</td><td>${esc(p.am.join(', '))}</td></tr>${p.z.length ? `<tr><td>АЖ бүс</td><td>${esc(p.z.join(', '))}</td></tr>` : ''}</table>`;
+  }
+  const z = sel.z;
+  return `<div class="ph">${esc(z.no)}. ${esc(z.p)}</div><div class="pg" style="color:var(--zone)">Улсын аялал жуулчлалын бүс</div><table><tr><td>Аймаг, сум</td><td>${esc(z.am)}, ${esc(z.sm)}</td></tr><tr><td>Талбай (тогтоол)</td><td>${nf(z.ha)} га</td></tr></table>`;
+}
+function placePop() {
+  if (!st.sel) { pop.style.display = 'none'; return; }
+  const [w, h] = size(), [x, y] = toScreen(st.sel.at[0], st.sel.at[1]);
+  if (x < 0 || x > w || y < 0 || y > h) { pop.style.visibility = 'hidden'; return; }
+  pop.style.visibility = 'visible';
+  pop.style.display = 'block';
+  const pw = pop.offsetWidth, ph = pop.offsetHeight;
+  let left = Math.min(Math.max(8, x - pw / 2), w - pw - 8), top = y - ph - 18;
+  if (top < 8) top = Math.min(y + 18, h - ph - 8);
+  pop.style.left = left + 'px';
+  pop.style.top = Math.max(8, top) + 'px';
+}
+function openSel(sel, fly) {
+  st.sel = sel;
+  $('pc').innerHTML = popHtml(sel);
+  pop.style.display = 'block';
+  selEl.setAttribute('d', sel.kind === 'g' ? sel.g.d : sel.kind === 'a' ? sel.a.d : sel.kind === 'p' ? sel.p.d : sel.kind === 'z' ? sel.z.d : '');
+  for (const b of document.querySelectorAll('.li')) b.classList.toggle('on', sel.kind === 'a' && Number(b.getAttribute('data-a')) === sel.a.no);
+  tip.style.display = 'none';
+  if (fly && sel.kind === 'a') {
+    if (!shown(sel.a)) { st.show[G(sel.a)] = true; syncGroups(); }
+    if (window.innerWidth <= 860) box.scrollIntoView({behavior: reduce ? 'auto' : 'smooth', block: 'start'});
+    fitBox(sel.a.bb, 0.18);
+  } else if (fly && sel.kind === 'g') {
+    if (window.innerWidth <= 860) box.scrollIntoView({behavior: reduce ? 'auto' : 'smooth', block: 'start'});
+    fitBox(sel.g.bb, 0.06);
+  } else render();
+}
+function closeSel() {
+  st.sel = null;
+  selEl.setAttribute('d', '');
+  pop.style.display = 'none';
+  for (const b of document.querySelectorAll('.li.on')) b.classList.remove('on');
+  render();
+}
+function hitAt(pt, e) {
+  for (let i = hits.length - 1; i >= 0; i--) {
+    const b = hits[i].b;
+    if (pt[0] >= b[0] && pt[0] <= b[2] && pt[1] >= b[1] && pt[1] <= b[3]) return hits[i].ag ? {kind: 'g', g: hits[i].ag} : hits[i].us ? {kind: 'u', s: hits[i].us, bd: 1} : hits[i].e ? {kind: 'e', e: hits[i].e} : hits[i].sc ? {kind: 'a', a: hits[i].a, sc: hits[i].sc} : {kind: 'a', a: hits[i].a};
+  }
+  const t = e.target && e.target.closest ? e.target.closest('[data-ag],[data-us],[data-u],[data-i],[data-z]') : null;
+  if (!t) return null;
+  if (t.hasAttribute('data-ag')) return {kind: 'g', g: st.ags[Number(t.getAttribute('data-ag'))]};
+  if (t.hasAttribute('data-us')) return {kind: 'u', s: st.uzs[Number(t.getAttribute('data-us'))]};
+  if (st.ly === 9 && !t.hasAttribute('data-z')) return null;
+  if (t.hasAttribute('data-u')) {
+    const u = st.aus[Number(t.getAttribute('data-u'))];
+    return {kind: 'a', a: st.admBy.get(u.no), p: st.paBy.get(u.pid), u};
+  }
+  if (t.hasAttribute('data-i')) {
+    const p = st.paBy.get(Number(t.getAttribute('data-i')));
+    if (!p) return null;
+    if (p.a && !off(st.admBy.get(p.a))) return {kind: 'a', a: st.admBy.get(p.a), p};
+    return {kind: 'p', p};
+  }
+  const z = st.tzBy.get(Number(t.getAttribute('data-z')));
+  return z ? {kind: 'z', z} : null;
+}
+const hk = h => h ? h.kind + (h.a ? h.a.no : '') + (h.e ? 'e' + h.e.n + h.e.sh : '') + (h.sc ? 'sc' : '') + (h.p ? 'p' + h.p.id : '') + (h.z ? 'z' + h.z.id : '') + (h.s ? 'u' + h.s.k : '') + (h.g ? 'g' + h.g.n : '') : '';
+/* Layer 2, 5: курсор очсон захиргааны бүх хэсгийг тодруулна */
+function setHl(no) {
+  if (st.hl === no) return;
+  for (const el of st.auEl.get(st.hl) || []) el.classList.remove('hl');
+  st.hl = no;
+  for (const el of st.auEl.get(no) || []) el.classList.add('hl');
+}
+/* L2: курсор очсон аймгийн нутгийг тодруулна */
+function setAgHl(g) {
+  if (st.agHl === g) return;
+  if (st.agHl && st.agHl.el) st.agHl.el.classList.remove('hl');
+  st.agHl = g;
+  if (g && g.el) g.el.classList.add('hl');
+}
+function showTip(h, pos) {
+  if (h.kind === 'g') tip.innerHTML = `<b>${esc(h.g.n)}</b><span>${h.g.ub ? 'Нийслэл' : 'Аймаг'} · ТХГН ${h.g.pa.length} · нутгийн ${nf(h.g.pct, 1)}% УТХГН · УТХГН-тэй ${h.g.ub ? 'дүүрэг' : 'сум'} ${h.g.sp.length} / ${h.g.ns}</span>`;
+  else if (h.kind === 'e') tip.innerHTML = `<b>${esc(h.e.n)}</b><span>${esc(st.admBy.get(h.e.no).s)} · ${nf(h.e.rev, h.e.rev % 1 ? 2 : 0)} сая ₮${h.e.rk ? ' · эрэмбэ ' + h.e.rk : ' · бусад цэг'}</span>`;
+  else if (h.sc) tip.innerHTML = `<b>${esc(h.sc.s)} — сумын төв</b><span>${esc(h.sc.am)} · ${h.a.lb ? h.a.lb + '. ' : ''}${esc(h.a.s)}</span>`;
+  else if (h.kind === 'a') tip.innerHTML = `<b>${h.a.lb ? h.a.lb + '. ' : ''}${esc(h.a.s)}</b><span>${st.ly === 2 || (st.ly === 5 && !h.a.fv) ? 'Хамгаалалтын захиргаа' : esc(oLab(G(h.a)))}${st.ly === 8 && h.a.bx && h.a.bx.n ? ' · ' + h.a.bx.n + ' байр' : ''}${st.ly === 9 && uzOf(h.a).n ? ' · ' + uzOf(h.a).n + ' үнэт зүйл, доройтож буй ' + uzOf(h.a).det + ' (' + Math.round(uzOf(h.a).pc) + '%)' : ''}${h.p ? ' · ' + esc(h.p.n) + (h.u && h.u.part ? ' (' + esc(h.u.part.join(', ')) + ' хэсэг)' : '') : ''}</span>`;
+  else if (h.kind === 'u') { const u = uzL(h.s.v); tip.innerHTML = `<b>${esc(h.s.n)}</b><span>${esc(st.admBy.get(h.s.no).s)} · ${u.n} үнэт зүйл · доройтож буй ${u.det} (${Math.round(u.pc)}%)</span>`; }
+  else if (h.kind === 'p') tip.innerHTML = `<b>${esc(h.p.n)}</b><span>${esc(h.p.ab)} · ${act().length} захиргаанд хамаарахгүй</span>`;
+  else tip.innerHTML = `<b>${esc(h.z.no)}. ${esc(h.z.p)}</b><span>Улсын аялал жуулчлалын бүс · ${esc(h.z.am)}</span>`;
+  const [w, hh] = size();
+  tip.style.display = 'block';
+  const tw = tip.offsetWidth, th = tip.offsetHeight;
+  let x = pos[0] + 14, y = pos[1] + 14;
+  if (x + tw > w - 8) x = pos[0] - tw - 14;
+  if (y + th > hh - 8) y = pos[1] - th - 14;
+  tip.style.left = Math.max(8, x) + 'px';
+  tip.style.top = Math.max(8, y) + 'px';
+}
+
+/* ---- sidebar ---- */
+/* давхарга бүрийн бүлгүүд (o-г оруулаад) */
+const GS = () => st.ly === 9 ? ['u3', 'u2', 'u1', 'u0', 'um'] : st.ly === 7 ? ['bn', 'bb', 'be', 'o', 'bm'] : st.ly === 8 ? ['hr', 'hw', 'hs', 'o', 'bm'] : st.ly === 4 ? ['f', 'x', 'o'] : st.ly === 3 ? ['d', 'b', 'c', 'o'] : st.ly === 5 ? ['r1', 'r2', 'o'] : ['o'];
+function groupRows() {
+  $('nadm').textContent = act().length + ' захиргаа';
+  const n = g => act().filter(a => G(a) === g).length, names = g => act().filter(a => G(a) === g).sort((x, y) => x.rn - y.rn).map(a => a.s).join(', ');
+  $('grph').textContent = st.ly === 10 ? 'Засаг захиргааны нэгж' : st.ly === 9 ? 'Үнэт зүйлийн доройтол (чиг хандлага)' : st.ly === 7 ? 'Захиргааны байрны ангилал' : st.ly === 8 ? 'БХ-ийн байрны төрөл' : st.ly === 6 ? 'Бүх нэвтрэх цэгийн жагсаалт' : st.ly === 5 ? 'Focal Parks — ландшафт доторх эрэмбэ' : st.ly <= 2 ? 'Захиргаа' : 'Онцлох газар';
+  if (st.ly === 10) {
+    const CL = [[1, 'Дархан цаазат газар (ДЦГ)'], [2, 'Байгалийн цогцолборт газар (БЦГ)'], [3, 'Байгалийн нөөц газар (БНГ)'], [4, 'Дурсгалт газар (ДГ)']];
+    $('grp').innerHTML = `<div class="row"><svg class="scsym" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="4.5" style="fill:var(--navy);stroke:var(--panel)" stroke-width="1.6"/></svg><span class="gl"><b>Аймгийн төв — аймгийн нэр</b><small>нэр дээр дарахад мэдээллийн самбар; курсор очиход аймгийн нутаг тодорно</small></span><span class="cnt">${st.ags.filter(g => !g.ub).length}</span></div>`
+      + `<div class="row"><svg class="scsym" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="3" width="10" height="10" rx="1.5" style="fill:var(--navy);stroke:var(--panel)" stroke-width="1.6"/></svg><span class="gl"><b>Нийслэл — Улаанбаатар</b></span><span class="cnt">${st.ags.filter(g => g.ub).length}</span></div>`
+      + CL.map(([c, l]) => `<div class="row"><span class="sq" style="background:var(--c${c});opacity:.6;outline:1px solid var(--c${c})"></span>${l}<span class="cnt">${st.pas.filter(p => p.c === c).length}</span></div>`).join('')
+      + `<div class="s">ТХГН — 120 PAs.shp, ангиллын өнгөөр.</div>`;
+    return;
+  }
+  if (st.ly === 9) {
+    const vs = st.uzs.filter(s => !off(st.admBy.get(s.no)));
+    $('grp').innerHTML = ['u3', 'u2', 'u1', 'u0'].map(g => `<label class="row"><input type="checkbox" data-g="${g}"${st.show[g] ? ' checked' : ''}><span class="sw" style="background:${GR[g].c};opacity:.75;border-radius:3px"></span><span class="gl"><b>${esc(GR[g].l)}</b></span><span class="cnt">${vs.filter(s => uzCl(uzL(s.v).pc) === g).length}</span></label>`).join('')
+      + `<label class="row"><input type="checkbox" data-uzl="1"${st.uzLab ? ' checked' : ''}><span class="sq" style="font:9px Arial;color:var(--ink);text-align:center;line-height:12px">аб</span><span class="gl"><b>ТХГН-ийн нэр</b></span></label>`
+      + `<div class="row"><span class="sw" style="background:var(--pa);outline:1px solid var(--pa-ln)"></span><span class="gl"><small>Үнэт зүйлийн мэдээлэлгүй ТХГН (цайвар). Тоо — ТХГН (захиргааны хэсгээр).</small></span></div>`;
+    return;
+  }
+  if (st.ly === 6) {
+    const nE = st.eps.filter(e => e.l1 === 'ex').length, nN = st.eps.filter(e => e.l1 === 'new').length;
+    $('grp').innerHTML = `<label class="row"><input type="checkbox" data-al="all"${AL.ex && AL.new ? ' checked' : ''}><span class="sw" style="background:linear-gradient(90deg,${ALC.ex} 50%,${ALC.new} 50%);border-radius:7px"></span><span class="gl"><b>Бүх цэгүүд</b></span><span class="cnt">${nE + nN}</span></label>`
+      + `<label class="row"><input type="checkbox" data-al="ex"${AL.ex ? ' checked' : ''}><span class="sw" style="background:${ALC.ex};border-radius:7px"></span><span class="gl"><b>Одоо байгаа нэвтрэх цэг</b></span><span class="cnt">${nE}</span></label>`
+      + `<label class="row"><input type="checkbox" data-al="new"${AL.new ? ' checked' : ''}><span class="sw" style="background:${ALC.new};border-radius:7px"></span><span class="gl"><b>Шинээр байгуулах нэвтрэх цэг</b></span><span class="cnt">${nN}</span></label>`
+      + `<div class="s" style="margin:2px 0 8px">${alOn() ? 'Дээрх сонголт идэвхтэй — доорх 4 жагсаалт зураг, статистикт үйлчлэхгүй (цэг ногоон — одоо байгаа, улбар шар — шинэ).' : 'Анхдагчаар сонгоогүй; сонговол 178 цэгээс тухайн цэгүүд доорх жагсаалтаас үл хамааран зураг, статистикт гарна.'}</div>`
+      + `<div style="${alOn() ? 'opacity:.45' : ''}">` + Object.entries(EPS).map(([k, g]) => `<label class="row"><input type="checkbox" data-e="${k}"${st.epShow[k] ? ' checked' : ''}><span class="sw" style="background:${g.c};border-radius:7px"></span><span class="gl"><b>${esc(g.l)}</b><small>${k === 't' ? 'дугаар = эрэмбэ (rank)' : k === 'o' ? '3 жагсаалтад ороогүй, саарал жижиг цэг' : 'жижиг цэг'}</small></span><span class="cnt">${st.eps.filter(e => e.sh === k).length}</span></label>`).join('') + '</div>'
+      + `<div class="row"><span class="sw" style="background:var(--ink2);opacity:.55;width:8px;height:8px;border-radius:4px;margin:0 3px"></span><span class="gl"><small>${act().length} захиргааны цэг (бүдэг)</small></span></div>`;
+    return;
+  }
+  const sym = g => g === 'o' ? '№' : '★', bg = g => g.startsWith('r') ? ` style="background:var(--ink2)"` : '';
+  const oSmall = st.ly === 7 ? 'захиргааны байрны хүсэлтгүй, бүдэг саарал цэг' : st.ly === 8 ? 'БХ-ийн байр хүсээгүй, бүдэг саарал цэг' : st.ly === 4 ? 'хөтөлбөрт ороогүй, бүдэг саарал цэг' : st.ly >= 3 ? 'бүдэг саарал цэг' : 'дугаартай бараан ногоон цэг';
+  $('grp').innerHTML = GS().map(g => `<label class="row"><input type="checkbox" data-g="${g}"${st.show[g] ? ' checked' : ''}><i class="nb g-${g}"${bg(g)}>${sym(g)}</i><span class="gl"><b>${esc(st.ly <= 2 ? act().length + ' хамгаалалтын захиргаа' : oLab(g))}</b>${g !== 'o' ? `<small>${esc(names(g))}</small>` : `<small>${oSmall}</small>`}</span><span class="cnt">${n(g)}</span></label>`).join('');
+}
+function syncGroups() {
+  for (const c of document.querySelectorAll('#grp input[data-g]')) c.checked = st.show[c.getAttribute('data-g')];
+  for (const k of ['d', 'b', 'c', 'f', 'x', 'r1', 'r2', 'r3']) svg.classList.toggle('h' + (k.length > 1 ? k : k), !st.show[k]);
+  summary();
+  panel();
+  render();
+}
+/* харагдаж буй (бүдэг биш) захиргаа: Layer 1–2 — бүгд; 3–5 — сонгосон бүлгүүд */
+const visAdms = () => st.adms.filter(a => shown(a) && (st.ly <= 2 || G(a) !== 'o'));
+function summary() {
+  if (st.ly === 10) {
+    const A = st.ags.filter(g => !g.ub), U = st.ags.filter(g => g.ub), N = st.agn, sm = (arr, f) => arr.reduce((x, g) => x + f(g), 0);
+    $('sum').innerHTML = `Аймаг: <b>${A.length}</b> · нийслэл: <b>${U.length}</b> · ТХГН: <b>${st.pas.length}</b> (улсын нутгийн <b>${nf(100 * N.pa_ha / N.nat_ha, 1)}%</b>)`
+      + `<br>УТХГН-тэй сум: <b>${sm(A, g => g.sp.length)}</b> / ${sm(A, g => g.ns)} · дүүрэг: <b>${sm(U, g => g.sp.length)}</b> / ${sm(U, g => g.ns)}`
+      + `<br>БНАТ (2025): <b>${nf(sm(st.ags, g => g.bn) / 1e9, 1)}</b> тэрбум ₮ · үүнээс УТХГН-тэй сум, дүүрэгт <b>${nf(sm(st.ags, g => g.bnp) / 1e9, 1)}</b>`;
+    return;
+  }
+  if (st.ly === 9) {
+    const vs = st.uzs.filter(uzVis), v = vs.flatMap(s => uzL(s.v).L), d = v.filter(x => x[6] === 'доройтож буй').length;
+    $('sum').innerHTML = `Үнэт зүйлтэй ТХГН: <b>${vs.length}</b> · үнэт зүйл: <b>${v.length}</b> · доройтож буй <b>${d}</b> (${v.length ? Math.round(100 * d / v.length) : 0}%) · муу төлөвтэй <b>${v.filter(x => x[5] === 'муу').length}</b> · мониторинггүй <b>${v.filter(x => x[7] === 'үгүй').length}</b>`;
+    return;
+  }
+  if (st.ly === 6) {
+    const e = st.eps.filter(epVis);
+    /* орлого: одоогийн бодит ба шинэ цэгийн төлөвлөсөн орлогыг тусад нь (хэрэглэгч, 2026-12-03) */
+    const ra = e.filter(epAct).reduce((s, x) => s + x.rev, 0), rp = e.filter(x => !epAct(x)).reduce((s, x) => s + x.rev, 0);
+    $('sum').innerHTML = `Нийт цэг: <b>${e.length}</b> · Хамгаалалтын захиргаа: <b>${new Set(e.map(x => x.no)).size}</b> · ТХГН: <b>${new Set(e.map(x => x.p3)).size}</b> · Хүмүүс ихээр очдог газар: <b>${st.ep3.fam.filter(plScope).length}</b><br>Орлого: одоогийн бодит <b>${nf(ra, 1)}</b> · төлөвлөсөн (шинэ цэг) <b>${nf(rp, 1)}</b> · нийт <b>${nf(ra + rp, 1)}</b> сая ₮`;
+    return;
+  }
+  const vis = visAdms();
+  const pa = new Set(vis.flatMap(a => (st.auBy.get(a.no) || []).map(u => u.pid))).size;
+  /* 2026-12-07 (хэрэглэгч): 120 ТХГН-ий нийт талбайд эзлэх хувь; үүнээс улсын төсөвт (БОУАӨЯ-ны харьяа) захиргаа */
+  const T120 = st.pas.reduce((x, p) => x + p.ha, 0), v35 = vis.filter(s35), ha35 = v35.reduce((x, a) => x + (a.ha || 0), 0), haV = vis.reduce((x, a) => x + (a.ha || 0), 0);
+  const nsc = st.ly === 3 && st.scOn ? st.scs.filter(sc => shown(st.admBy.get(sc.no))).length : st.ly === 5 && st.scOn ? st.sc2.filter(sc => { const a = st.admBy.get(sc.no); return a.fv && shown(a); }).length : 0;
+  $('sum').innerHTML = `Харагдаж буй захиргаа: <b>${vis.length}</b> · ТХГН: <b>${pa}</b> · талбай: <b>${nf(haV / 1e6, 2)}</b> сая га (120 ТХГН-ий <b>${nf(haV / T120 * 100, 1)}%</b>)`
+    + (st.ly === 3 || st.ly === 5 ? ` · Сумын төв: <b>${nsc}</b>` : '') + (st.ly <= 5 ? ` · Нэвтрэх цэг: одоо <b>${nf(vis.reduce((x, a) => x + raw('epn', a), 0))}</b> · шинэ <b>${nf(vis.reduce((x, a) => x + raw('epw', a), 0))}</b> · top50-д <b>${nf(vis.reduce((x, a) => x + raw('t50', a), 0))}</b>` : '') + (st.ly === 8 ? ` · БХ-ийн байр: <b>${nf(vis.reduce((x, a) => x + (a.bx ? a.bx.n : 0), 0))}</b>` : '')
+    + `<br>үүнээс улсын төсөвт <b>${v35.length}</b> захиргаа: талбай <b>${nf(ha35 / 1e6, 2)}</b> сая га (120 ТХГН-ий <b>${nf(ha35 / T120 * 100, 1)}%</b>)`;
+}
+/* Мэдээллийн цонхны тоон үзүүлэлтүүдийн нийлбэр: харагдаж буй захиргаагаар, бүлэг бүрээр + нийт (бүх давхарга) */
+const AGG = [
+  ['Ерөнхий', null],
+  ['Захиргааны тоо', a => 1, 0], ['ТХГН', a => (st.auBy.get(a.no) || []).length, 0, 'pa'], ['Талбай, мян. га', a => (a.ha || 0) / 1e3, 0], ['120 ТХГН-ий нийт талбайд эзлэх хувь, %', a => a.ha || 0, 1, 'p120'],
+  ['үүнээс улсын төсөвт 35 захиргаа: талбай, мян. га', a => s35(a) ? (a.ha || 0) / 1e3 : 0, 0], ['үүнээс улсын төсөвт 35 захиргаа: 120 ТХГН-д эзлэх хувь, %', a => s35(a) ? a.ha || 0 : 0, 1, 'p120'],
+  ['METT дундаж, %', a => raw('mett', a) * 100, 1, 'avg'], ['үүнээс улсын төсөвт 35 захиргаа: METT дундаж, %', a => s35(a) ? raw('mett', a) * 100 : null, 1, 'avg'], ['Хурдасгуурт оролцогч', a => a.acc ? 1 : 0, 0],
+  ['Санхүү, сая ₮', null],
+  ['2027 оны төсөв', a => raw('bud', a), 1], ['Тухайн ТХГН орших сумдын БНАТ (2025)', a => raw('bnat', a) / 1e6, 1], ['Нэвтрэх хураамж (судалгаа)', a => raw('fee', a) / 1e6, 1], ['Боломжит өөрийн орлого', a => raw('pot', a) / 1e6, 1],
+  ['Хүний нөөц (А/688 орон тоо)', null],
+  ['Нийт', a => has('hrt', a) ? raw('hrt', a) : null, 0], ['Мэргэжилтэн', a => has('hrs', a) ? raw('hrs', a) : null, 0], ['Байгаль хамгаалагч', a => has('hrr', a) ? raw('hrr', a) : null, 0], ['Бусад албан хаагч (ХЗ-ны даргыг оруулаад)', a => has('hro', a) ? raw('hro', a) : null, 0],
+  ['Байр', null],
+  ['Захиргааны байр шинэчлэх (ХЗ)', a => raw('bno', a) || raw('bbad', a) || raw('bext', a) ? 1 : 0, 0], ['Шинэ БХ-ийн байр', a => raw('rng', a), 0],
+  ['Хог хаягдал', null],
+  ['Хогийн цэг', a => raw('dump', a), 0], ['Хог шатаах зуух', a => raw('inc', a), 0], ['Ангилан ялгах (ХЗ)', a => raw('sort', a) ? 1 : 0, 0], ['Хогны машин, техник', a => raw('trk', a), 0], ['Олон зориулалттай машин', a => raw('mul', a), 0],
+  ['Аялал жуулчлал', null],
+  ['Жуулчид (давхардсан)', a => raw('vis', a), 0], ['дотоод', a => raw('visd', a), 0], ['гадаад', a => raw('visf', a), 0], ['Зочин ихтэй газар', a => raw('site', a), 0],
+  ['Нэвтрэх цэг, одоо', a => raw('epn', a), 0], ['Нэвтрэх цэг, шинэ', a => raw('epw', a), 0], ['Нэвтрэх цэг, top50-д орсон', a => raw('t50', a), 0], ['АЖ бүстэй давхцсан (ХЗ)', a => raw('tz', a) ? 1 : 0, 0], ['Хүн ба шим мандал (ХЗ)', a => raw('mab', a) ? 1 : 0, 0], ['Рамсар (ХЗ)', a => raw('ram', a) ? 1 : 0, 0],
+  ['Тоног төхөөрөмж, мэдээллийн төв', null],
+  ['Тоног төхөөрөмжийн дутагдал, сая ₮', a => has('eqg', a) ? raw('eqg', a) / 1e6 : null, 1], ['Мэдээллийн төв, одоо', a => has('tie', a) ? raw('tie', a) : null, 0], ['Мэдээллийн төв, шинэ', a => has('tin', a) ? raw('tin', a) : null, 0]
+];
+function aggHtml() {
+  const vis = visAdms();
+  const gs = GS().filter(g => g !== 'o' && st.show[g] && vis.some(a => G(a) === g));
+  const cols = [...(gs.length > 1 ? gs.map(g => [g, vis.filter(a => G(a) === g)]) : []), ['all', vis]];
+  const head = cols.map(([g]) => g === 'all' ? 'Нийт' : g.startsWith('r') ? g[1] + '-р' : `<i class="nb g-${g}">★</i>`).join('</th><th>');
+  let h = `<details class="agd" open><summary>Нэгтгэл үзүүлэлт — харагдаж буй ${vis.length} захиргаа</summary><table class="k ag"><tr><th></th><th>${head}</th></tr>`;
+  for (const [l, f, d, mode] of AGG) {
+    if (!f) { h += `<tr class="gs"><td colspan="${cols.length + 1}">${esc(l)}</td></tr>`; continue; }
+    h += `<tr${l.startsWith('үүнээс') ? ' style="font-weight:bold"' : ''}><td>${l === 'дотоод' || l === 'гадаад' || l.startsWith('120 ТХГН') || l.startsWith('үүнээс') ? '<span class="ind">' + l + '</span>' : esc(l)}</td>` + cols.map(([, arr]) => {
+      const vs = arr.map(f), ok = vs.filter(v => v !== null), miss = vs.length - ok.length;
+      const v = mode === 'p120' ? ok.reduce((x, y) => x + y, 0) / st.pas.reduce((x, p) => x + p.ha, 0) * 100 : mode === 'pa' ? new Set(arr.flatMap(a => (st.auBy.get(a.no) || []).map(u => u.pid))).size : mode === 'avg' ? (ok.length ? ok.reduce((x, y) => x + y, 0) / ok.length : 0) : ok.reduce((x, y) => x + y, 0);
+      return `<td>${mode === 'avg' && !ok.length ? '–' : nf(v, d)}</td>`;
+    }).join('') + '</tr>';
+  }
+  return h + `</table><div class="s">Мэдээлэлгүй захиргаа нийлбэрт ороогүй. «(ХЗ)» — тухайн нөхцөлтэй захиргааны тоо.${gs.length > 1 ? ' Багана — бүлэг.' : ''}</div></details>`;
+}
+/* Онцлох бүлгүүдийг сонгосон үзүүлэлтээр харьцуулах зурвас (Layer 3: 2 бүлэг, Layer 4: 3 бүлэг) */
+function cmpHtml(groups, totalL) {
+  const ind = IBY[st.k], all = act().filter(a => has(ind.k, a)).map(a => num(ind, a)), vmax = Math.max(...all, 1e-9);
+  let h = `<div class="flt"><span>Үзүүлэлт</span><select id="ind">${IND.map(i => `<option value="${i.k}"${i.k === st.k ? ' selected' : ''}>${esc(i.l)}</option>`).join('')}</select></div>`;
+  const aggT = [], agg = vs => ind.agg === 'sum' ? nf(vs.reduce((x, y) => x + y, 0), ind.d || 0) : ind.agg === 'avg' ? nf(vs.reduce((x, y) => x + y, 0) / vs.length, ind.d || 0) + '%' : ind.agg === 'cnt' ? vs.filter(Boolean).length + ' / ' + vs.length : '–';
+  for (const g of groups) {
+    const arr = st.adms.filter(a => G(a) === g).sort((x, y) => x.rn - y.rn);
+    h += `<div class="gh"><i class="nb g-${g}">★</i>${esc(GR[g].l)}</div>`;
+    for (const a of arr) {
+      /* донорын сонгосон 2-ын эрэмбийг харуулахгүй (хэрэглэгч, 2026-12-03): 0 → хоосон зурвас, «–» */
+      const v = ind.ty === 'rank' && a.g === 'd' ? 0 : num(ind, a);
+      const w = ind.ty === 'fl' ? (v ? 1 : 0) : ind.ty === 'rank' ? (v ? (42 - v) / 41 : 0) : v / vmax;
+      h += `<button type="button" class="cb" data-a="${a.no}"><i class="nb g-${g}">${a.lb}</i><span>${esc(a.s)}</span><span class="track"><span class="fill" style="width:${(w * 100).toFixed(1)}%;background:${GR[g].c}"></span></span><span class="v">${has(ind.k, a) ? esc(fmtV(ind, v)) : '<span class="na">' + naTxt(ind.k, a) + '</span>'}</span></button>`;
+    }
+    aggT.push([GR[g].l, agg(arr.filter(a => has(ind.k, a)).map(a => num(ind, a)))]);
+  }
+  if (totalL && ind.agg !== 'none') aggT.push([totalL, agg(act().filter(a => groups.includes(G(a)) && has(ind.k, a)).map(a => num(ind, a)))]);
+  const others = act().filter(a => !groups.includes(G(a)) && has(ind.k, a)).map(a => num(ind, a));
+  if (ind.agg !== 'none') aggT.push([`Бусад ${others.length} захиргаа`, agg(others)]);
+  const aggL = ind.agg === 'sum' ? 'Нийлбэр' : ind.agg === 'avg' ? 'Дундаж' : ind.agg === 'cnt' ? 'Тийм' : '';
+  if (aggL) h += `<table class="k"><tr><th style="text-align:left">Бүлэг</th><th>${aggL}</th></tr>${aggT.map(r => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join('')}</table>`;
+  if (ind.ty === 'sz' || ind.k === 'mett') h += `<div class="box">${all.length} захиргааны медиан: <b>${esc(fmtV(ind, median(all)))}</b>; хамгийн их: <b>${esc(fmtV(ind, vmax))}</b> (${esc(act().find(a => num(ind, a) === vmax).s)}).${ind.n ? ' ' + esc(ind.n) : ''}</div>`;
+  return h;
+}
+const SCSYM = `<svg class="scsym" viewBox="0 0 16 16" aria-hidden="true"><path d="M0 8H5" style="stroke:var(--ink2)" stroke-width="1.4" stroke-dasharray="2 1.5"/><circle cx="10" cy="8" r="4.5" style="fill:var(--panel);stroke:var(--ink2)" stroke-width="2"/><circle cx="10" cy="8" r="1.6" style="fill:var(--ink)"/></svg>`;
+function ptPanel() {
+  const n = act().filter(a => a.dn).length;
+  let h = `<h2>Түнш байгууллага</h2><label class="row"><input type="checkbox" data-l="pt"${st.ptOn ? ' checked' : ''}><span class="gl"><b>Түншийн лого</b><small>ТХГН-ийн огнооны xlsx-ийн E багана; цэгийн дэргэд эгнээгээр; анх унтраалттай, чеклэхэд тод харагдана</small></span><span class="cnt">${n}</span></label>`;
+  /* 2026-12-03 (хэрэглэгч): түнш бүрийг нэг нэгээр сонгоно — сонгосон түншийн лого гарч, тэдэнтэй ажилладаг захиргаа тодорно, бусад бүдгэрнэ */
+  h += `<div class="s" style="margin:0 4px 2px;display:flex;gap:10px"><span>Түнш сонгох:</span><a href="#" data-dna="all">Бүгд</a><a href="#" data-dna="none">Цэвэрлэх</a><span style="margin-left:auto">захиргаа${st.ly === 4 || st.ly === 5 ? ' (тод · нийт)' : ''}</span></div>`;
+  for (const L of st.logos.values()) {
+    const arr = act().filter(a => a.dn && a.dn.includes(L.k)), on = !st.dnSel || st.dnSel.has(L.k);
+    h += `<label class="lgrow${on ? '' : ' off'}"><input type="checkbox" data-dn="${L.k}"${on ? ' checked' : ''}><span class="lgi"><img src="${L.src}" alt=""></span><span>${esc(L.n)}</span><span class="cnt">${st.ly === 4 || st.ly === 5 ? arr.filter(a => G(a) !== 'o').length + ' · ' : ''}${arr.length}</span></label>`;
+  }
+  return h + `<div class="s" style="margin:2px 4px">${dnSub() ? `Сонгосон ${st.dnSel.size} түнштэй ажилладаг <b>${act().filter(a => dnKeys(a).length).length}</b> захиргаа тод, бусад нь бүдэг. ` : ''}Онон-Балж: Eternal Mongolia (WWF + TNC). SPACES — GIZ; GEF — WCS.</div>`;
+}
+/* Хамрын хийд/Хар ямаат хасалт (xo), түнш сонголтын бүдэгрүүлэлт (dim), L5-ын ТХГН-ийн ангилал — полигоны класс */
+function admCls() {
+  const hs = st.hover && st.hover.kind === 'u' ? st.hover.s : null, ss = st.sel && st.sel.kind === 'u' ? st.sel.s : null;
+  for (const s of st.uzs) if (s.el) s.el.setAttribute('class', 'uzs ' + uzCl(uzL(s.v).pc) + (uzVis(s) ? '' : ' xo') + (s === hs || s === ss ? ' hl' : ''));
+  for (const a of st.adms) {
+    const x = off(a), dm = dnDim(a) && !x;
+    for (const el of st.auEl.get(a.no) || []) { el.classList.toggle('xo', x); el.classList.toggle('dim', dm); }
+    /* 2026-12-07 (хэрэглэгч): хасагдсан захиргааны ТХГН (Хар ямаат) — бусад хамааралгүй ТХГН-ийн адил цайвар полигон, «41 захиргаанд хамаарахгүй ТХГН»-д тоологдоно */
+    for (const el of st.paEl.get(a.no) || []) { el.classList.toggle('lk', !x); el.classList.toggle('dim', dm); }
+    if (a.lgEl) for (const im of a.lgEl.children) im.style.display = !st.dnSel || st.dnSel.has(im.dataset.k) ? '' : 'none';
+  }
+  svg.classList.toggle('pacat', st.pacat);
+  PTY.forEach(([k, c]) => { if (c) svg.classList.toggle('noc' + c, !TYON[k]); });
+}
+function panel() {
+  const el = $('panel');
+  if (st.ly === 10) { el.innerHTML = agPanel(); return; }
+  if (st.ly === 6) { el.innerHTML = ep3Panel() + epPanel() + ptPanel(); infraBox(); return; }
+  if (st.ly === 7 || st.ly === 8) { el.innerHTML = bxPanel() + ptPanel() + aggHtml(); return; }
+  if (st.ly === 9) { el.innerHTML = uzPanel(); return; }
+  if (st.ly === 5) { el.innerHTML = v2Panel() + ptPanel() + aggHtml(); return; }
+  if (st.ly === 3) {
+    let h = `<h2>Сумын төв</h2><label class="row"><input type="checkbox" data-l="sc"${st.scOn ? ' checked' : ''}>${SCSYM}<span class="gl"><b>Сумын төвийн байршил</b><small>«байршил 7+7.xlsx»; тасархай шугам — захиргааны цэгтэй холбоо</small></span><span class="cnt">${st.scs.length}</span></label>`;
+    h += `<h2>14 газрын жагсаалт</h2><div class="lst">`;
+    for (const g of ['d', 'b', 'c']) {
+      h += `<div class="gh" style="margin:6px 4px 2px"><i class="nb g-${g}">★</i>${esc(GR[g].l)}</div>`;
+      h += st.adms.filter(a => G(a) === g).sort((x, y) => st.scBy.get(x.no).r - st.scBy.get(y.no).r).map(a => {
+        const sc = st.scBy.get(a.no);
+        return `<button type="button" class="li${st.sel && st.sel.a === a ? ' on' : ''}" data-a="${a.no}"><i class="nb g-${g}">${a.lb}</i><span>${esc(a.s)}</span><span class="s">${esc(sc.s)} · ${esc(sc.am)}</span></button>`;
+      }).join('');
+    }
+    h += '</div>';
+    h += `<h2>3 бүлгийн харьцуулалт</h2>` + cmpHtml(['d', 'b', 'c']);
+    el.innerHTML = h + ptPanel() + aggHtml();
+    $('ind').addEventListener('change', e => { st.k = e.target.value; panel(); });
+    return;
+  }
+  if (st.ly === 4) {
+    let h = `<h2>Хурдасгуур хөтөлбөрт оролцогч (${st.adms.filter(a => a.acc).length})</h2><div class="lst">`;
+    for (const g of ['f', 'x']) {
+      const arr = st.adms.filter(a => G(a) === g);
+      if (!arr.length) continue;
+      h += `<div class="gh" style="margin:6px 4px 2px"><i class="nb g-${g}">★</i>${esc(GR[g].l)}<span class="cnt" style="margin-right:4px">${arr.length}</span></div>`;
+      h += arr.map(a => `<button type="button" class="li${st.sel && st.sel.a === a ? ' on' : ''}" data-a="${a.no}"><i class="nb g-${g}">${a.lb}</i><span>${esc(a.s)}</span><span class="s">${esc(a.am.join(', '))}</span></button>`).join('');
+    }
+    h += '</div>';
+    h += `<h2>Оролцогчдын харьцуулалт</h2>` + cmpHtml(['f', 'x'], 'Хөтөлбөрийн 17 захиргаа');
+    el.innerHTML = h + ptPanel() + aggHtml();
+    $('ind').addEventListener('change', e => { st.k = e.target.value; panel(); });
+    return;
+  }
+  /* Layer 1, 2 */
+  const q = $('q').value.trim().toLowerCase();
+  const arr = act().filter(a => !q || a.lb === q || a.s.toLowerCase().includes(q) || a.n.toLowerCase().includes(q));
+  const sw = a => `<i class="nb g-o">${a.lb}</i>`;
+  let h = '';
+  if (st.ly === 2) {
+    const split = st.aus.filter(u => u.part);
+    const CAT = [[1, 'Дархан цаазат газар (ДЦГ)'], [2, 'Байгалийн цогцолборт газар (БЦГ)'], [3, 'Байгалийн нөөц газар (БНГ)'], [4, 'Дурсгалт газар (ДГ)']];
+    h += '<h2>ТХГН-ийн ангилал</h2><div class="muted">' + act().length + ' захиргааны ТХГН-ийг үндсэн 4 ангиллаар; тоо — ТХГН-ээр (аймаг, сумын хилээр хуваагдсаныг нэг газар гэж), талбай — мян. га. Курсор очиход тухайн захиргааны бүх хэсэг тодорно.</div>'
+      + CAT.map(([c, l]) => { const us = st.aus.filter(u => !off(st.admBy.get(u.no)) && st.paBy.get(u.pid).c === c); return `<div class="row"><span class="sq" style="background:var(--c${c});opacity:.6;outline:1px solid var(--c${c})"></span>${l}<span class="cnt">${new Set(us.map(u => u.pid)).size} · ${nf(us.reduce((x, u) => x + u.ha, 0) / 1e3)}</span></div>`; }).join('')
+      + `<div class="row"><span class="sq" style="background:var(--pan);outline:1px solid var(--pa-ln)"></span>${act().length} захиргаанд хамаарахгүй ТХГН<span class="cnt">${st.pas.filter(p => !p.a || off(st.admBy.get(p.a))).length}</span></div>`
+      + `<h2>Аймаг, сумын хилээр хуваасан ТХГН</h2><table class="k"><tr><th style="text-align:left">ТХГН — хэсэг</th><th style="text-align:left">Захиргаа</th><th>га</th></tr>`
+      + split.map(u => `<tr><td style="text-align:left">${esc(st.paBy.get(u.pid).n)} — ${esc(u.part.join(', '))}</td><td style="text-align:left"><button type="button" class="lnk" data-a="${u.no}" style="border:0;background:none;color:inherit;font:inherit;text-decoration:underline;cursor:pointer;padding:0">${esc(st.admBy.get(u.no).s)}</button></td><td>${nf(u.ha)}</td></tr>`).join('')
+      + `<tr><td style="text-align:left">Заг байдрагийн голын эхэн сав (бүтнээр)</td><td style="text-align:left">Их Богд</td><td>${nf(st.aus.find(u => st.paBy.get(u.pid).n.startsWith('Заг байдраг')).ha)}</td></tr></table>`;
+  }
+  h += `<h2>Захиргааны жагсаалт (${arr.length})</h2><div class="lst">`
+    + arr.map(a => `<button type="button" class="li${st.sel && st.sel.a === a ? ' on' : ''}" data-a="${a.no}">${sw(a)}<span>${st.ly === 2 ? a.lb + '. ' : ''}${esc(a.s)}</span><span class="s">${esc(a.am.join(', '))}</span></button>`).join('')
+    + (arr.length ? '' : '<p class="muted" style="margin:6px">Олдсонгүй.</p>') + '</div>';
+  el.innerHTML = h + (st.ly === 2 ? ptPanel() : '') + aggHtml();
+}
+/* L6 (value 7) захиргааны байр, L7 (value 8) БХ-ийн байр — «байр.xlsx» (2026-12-03). Гол тоо = 35 улсын төсөвт захиргаа, «бусад 6» тусад нь */
+function bxPanel() {
+  const L7 = st.ly === 8, gs = L7 ? ['hr', 'hw', 'hs'] : ['bn', 'bb', 'be'];
+  const inG = g => act().filter(a => G(a) === g), m35 = arr => arr.filter(a => !a.bx.oth), mO = arr => arr.filter(a => a.bx.oth);
+  const cnt = arr => L7 ? nf(arr.reduce((x, a) => x + a.bx.n, 0)) + ` <span class="s">(${arr.length})</span>` : nf(arr.length);
+  let h = `<h2>${L7 ? 'Шинээр барих БХ-ийн байр' : 'Захиргааны байрны хэрэгцээ'}</h2><table class="k"><tr><th style="text-align:left">${L7 ? 'Төрөл' : 'Ангилал'}</th><th>35 захиргаа</th><th>Бусад 6</th></tr>`;
+  for (const g of gs) h += `<tr><td style="text-align:left"><i class="nb g-${g}" style="min-width:12px;height:12px;vertical-align:-1px"></i> ${esc(GR[g].l)}</td><td>${cnt(m35(inG(g)))}</td><td>${cnt(mO(inG(g)))}</td></tr>`;
+  const all = gs.flatMap(inG);
+  h += `<tr><td style="text-align:left"><b>Нийт</b></td><td><b>${cnt(m35(all))}</b></td><td><b>${cnt(mO(all))}</b></td></tr></table>`
+    + `<div class="s">${L7 ? 'Байрны тоо (хаалтанд — захиргааны тоо).' : 'Захиргааны тоо.'} «Бусад 6» — 35 улсын төсөвт захиргаанд ороогүй, гол тоонд нэмээгүй. Хустай, Хомын тал байр.xlsx-д байхгүй (мэдээлэлгүй).</div>`;
+  h += `<h2>Жагсаалт</h2><div class="lst">`;
+  for (const g of gs) {
+    const arr = inG(g).sort((x, y) => x.bx.oth - y.bx.oth || (L7 ? y.bx.n - x.bx.n : 0) || x.rn - y.rn);
+    if (!arr.length) continue;
+    h += `<div class="gh" style="margin:6px 4px 2px"><i class="nb g-${g}">★</i>${esc(GR[g].l)}<span class="cnt" style="margin-right:4px">${arr.length}</span></div>`;
+    h += arr.map(a => `<button type="button" class="li${st.sel && st.sel.a === a ? ' on' : ''}" data-a="${a.no}"><i class="nb g-${g}">${a.lb}</i><span>${esc(a.s)}${a.bx.oth ? ' <span class="s">· бусад 6</span>' : ''}</span><span class="s">${L7 ? a.bx.n + ' байр' : esc(a.am.join(', '))}</span></button>`).join('');
+  }
+  return h + '</div><div class="s">Мөр дээр дарахад мэдээллийн цонхны 4-р бүлэгт маягтын эх сурвалж, тайлбар гарна.</div>';
+}
+/* Layer 5 (V02): Focal v6 «Хураангуй» — ландшафт бүрийн 3 нэр дэвшигч */
+function v2Panel() {
+  const F = st.fls;
+  let h = `<h2>Сумын төв</h2><label class="row"><input type="checkbox" data-l="sc"${st.scOn ? ' checked' : ''}>${SCSYM}<span class="gl"><b>Сумын төвийн байршил</b><small>хэрэглэгчийн координат (2026-12-03); тасархай шугам — захиргааны цэгтэй холбоо</small></span><span class="cnt">${st.sc2.filter(sc => st.admBy.get(sc.no).fv).length}</span></label>`;
+  h += `<h2>${esc(F.title || 'Focal v6')}</h2><div class="muted">${esc(F.ver || '')}. ${esc(F.rule || '')}</div>`;
+  for (const L of F.ls) {
+    h += `<div class="gh"><span class="sw" style="background:var(--l${L.n})"></span>${esc(L.l)}</div>`;
+    const arr = st.adms.filter(a => a.fv && a.fv.ln === L.n).sort((x, y) => x.fv.r - y.fv.r);
+    for (const a of arr) {
+      const f = a.fv, on = st.show['r' + f.r];
+      h += `<button type="button" class="cb" data-a="${a.no}"${on ? '' : ' style="opacity:.45"'}><i class="nb" style="background:var(--l${L.n});${f.r > 1 ? 'opacity:' + (f.r === 2 ? .85 : .6) : ''}">${a.lb}</i><span>${f.r === 1 ? '<b>' + esc(a.s) + '</b>' : esc(a.s)}</span><span class="track"><span class="fill" style="width:${f.sc.toFixed(1)}%;background:var(--l${L.n})"></span></span><span class="v">${f.r}-р · ${nf(f.sc, 1)}</span></button>`;
+    }
+    if (L.t10 || L.prt) h += `<div class="s" style="margin:0 4px 4px">Стратеги: ${esc(L.t10 || '—')} · түнш: ${esc(L.prt || '—')} · Хурдасгуурын 17-д: ${esc(L.acc || '—')}</div>`;
+  }
+  h += `<h2>1-р байрны ${F.ls.length} газрын шалгуурын оноо</h2><table class="k"><tr><th style="text-align:left">Шалгуур</th>${F.ls.map(L => `<th><span class="sw" style="background:var(--l${L.n});width:10px;height:10px"></span></th>`).join('')}</tr>`;
+  const first = F.ls.map(L => st.adms.find(a => a.fv && a.fv.ln === L.n && a.fv.r === 1));
+  h += `<tr><td style="text-align:left"><b>НИЙТ</b></td>${first.map(a => `<td><b>${nf(a.fv.sc, 1)}</b></td>`).join('')}</tr>`;
+  F.crit.forEach((c, i) => { h += `<tr><td style="text-align:left">${esc(c)} <span class="s">${F.w[i]}%</span></td>${first.map(a => `<td>${nf(a.fv.c[i], 0)}</td>`).join('')}</tr>`; });
+  return h + `</table><div class="s">Багана — ландшафт (дээрх өнгөөр): ${first.map(a => esc(a.s)).join(', ')}.</div>`;
+}
+/* Layer 6: нэвтрэх цэгийн нийлбэр ба жагсаалт. epAct — орлого нь одоогийн бодит (бусад нь төлөвлөсөн/тооцоолсон) */
+function epAct(e) { return !!(e.xi && e.xi.rt && e.xi.rt.startsWith('Одоогийн')); }
+/* ---- L5 баяжуулсан цэс (2026-12-03, хэрэглэгч): TXGN_nevtrekh_tseg_3_layer.html-ийн шүүлтүүр, дэд бүтцийн нөхцөл,
+   ТХГН-ийн ангилал, одоо байгаа / шинэ цэгийн хүснэгт, очдог газар ба зочны урсгал. Суурь — өгөгдлийг зассан хувилбарын 178 цэг. */
+/* 2026-12-07 (хэрэглэгч): «Бүх нэвтрэх цэгийн жагсаалт» — Бүх цэгүүд / Одоо байгаа / Шинээр байгуулах, анхдагчаар сонгоогүй.
+   Сонговол 178 цэгээс тухайн төрлийн цэгүүд доорх 4 жагсаалтаас үл хамааран (бие даасан) зураг, статистикт гарна; сонгоогүй үед 4 жагсаалтаар. */
+const AL = {ex: false, new: false};
+const alOn = () => AL.ex || AL.new;
+const epOn = e => alOn() ? AL[e.l1] : st.epShow[e.sh];
+const ALC = {ex: '#1a9850', new: '#f57c00'};
+const E3 = {get ex() { return !alOn() || AL.ex; }, get new() { return !alOn() || AL.new; }};
+st.toOn = true; st.pacat = false;
+const INF = [['pos', 'ПОС-той', 'pos', e => e.s3.pos === 1], ['net', 'Сүлжээтэй (утас / 4G)', 'net', e => e.s3.net === 'phone' || e.s3.net === '4g'],
+  ['boost', 'Утасны сүлжээгүй (өсгөгч хэрэгтэй)', 'nonet', e => e.s3.net === 'boost'], ['none', 'Утасны сүлжээгүй (байхгүй)', 'nonet', e => e.s3.net === 'none'],
+  ['gauto', 'Хаалттай (автомат хаалт)', 'gate', e => e.s3.gate === 'auto'], ['gman', 'Хаалттай (гар)', 'gate', e => e.s3.gate === 'man'],
+  ['bp', 'Байнгын пост (суурин / хөдөлгөөнт)', 'bp', e => e.s3.bp === 1]];
+const INFON = {};
+const infraOK = e => { const g = {}; INF.forEach(([k, , grp, f]) => { if (INFON[k]) (g[grp] = g[grp] || []).push(f); }); return Object.values(g).every(fs => fs.some(f => f(e))); };
+const anyInf = () => INF.some(([k]) => INFON[k]);
+const PTY = [['ДЦГ', 1, 'Дархан цаазат газар'], ['БЦГ', 2, 'Байгалийн цогцолборт газар'], ['БНГ', 3, 'Байгалийн нөөц газар'], ['ДГ', 4, 'Дурсгалт газар'], ['ОНТХГ', 0, 'Орон нутгийн ТХГН (Хамрын хийд; хилгүй)']];
+const TYON = {'ДЦГ': true, 'БЦГ': true, 'БНГ': true, 'ДГ': true, 'ОНТХГ': true};
+const ptype = n => { n = String(n || '').trim(); return ['БЦГ', 'БНГ', 'ДЦГ', 'ДГ'].find(k => n.endsWith(k)) || (n.endsWith('ОНТХГ') ? 'ОНТХГ' : null); };
+const tyOK = n => TYON[ptype(n)] !== false;
+let msA = null, msP = null, msZ = null;
+const zOK = z => { const s = msZ && msZ.get(); return !s || (z || []).some(x => s.has(x)); };
+/* цэгийн хүрээ (жагсаалт, одоо/шинэ сонголтоос бусад бүх шүүлтүүр) */
+const epScope = e => !off(st.admBy.get(e.no)) && (!msA || msA.has(st.admBy.get(e.no).s)) && (!msP || msP.has(e.p3)) && zOK(e.s3.z) && tyOK(e.p3) && (st.toOn || !e.to);
+const epVis = e => epOn(e) && epScope(e) && infraOK(e);
+const plScope = q => { const a = st.admBy.get(st.ep3.adm2no[q.adm]); return !off(a) && (!msA || msA.has(a.s)) && (!msP || msP.has(q.pa)) && zOK(q.z) && tyOK(q.pa) && (st.toOn || !q.to); };
+/* олон сонголттой, хайлттай шүүлтүүр (3-layer зургийн MS) */
+function MS(id, items, onChange) {
+  const el = $(id); let list = items.slice(), sel = null; el.classList.add('ms');
+  el.innerHTML = '<button type="button" class="msb"><span></span><b>▾</b></button><div class="msp"><input type="text" placeholder="Нэрээр хайх…"><div class="msa"><a data-a="all">Бүгд</a><a data-a="only">Хайлтад таарсныг л</a><a data-a="none">Цэвэрлэх</a></div><div class="msl"></div></div>';
+  const btn = el.querySelector('.msb'), lab = btn.querySelector('span'), inp = el.querySelector('.msp input'), lst = el.querySelector('.msl');
+  const matched = () => { const q = inp.value.trim().toLowerCase(); return list.filter(x => !q || x.toLowerCase().includes(q)); };
+  const norm = () => { if (sel !== null && list.length && list.every(x => sel.has(x))) sel = null; };
+  const label = () => { lab.textContent = sel === null ? 'Бүгд' : sel.size === 0 ? '— сонгоогүй —' : sel.size === 1 ? [...sel][0] : sel.size + ' / ' + list.length + ' сонгосон'; btn.title = sel === null ? 'Бүгд' : [...sel].join('\n'); btn.classList.toggle('act', sel !== null); };
+  const draw = () => { const m = matched(); lst.innerHTML = m.length ? m.map(x => `<label><input type="checkbox" value="${esc(x)}"${sel === null || sel.has(x) ? ' checked' : ''}><span>${esc(x)}</span></label>`).join('') : '<div class="s">Олдсонгүй</div>'; };
+  btn.onclick = e => { e.stopPropagation(); document.querySelectorAll('.ms.open').forEach(o => { if (o !== el) o.classList.remove('open'); }); el.classList.toggle('open'); if (el.classList.contains('open')) inp.focus(); };
+  el.querySelector('.msp').addEventListener('click', e => e.stopPropagation());
+  inp.addEventListener('input', draw);
+  lst.addEventListener('change', e => { e.stopPropagation(); const x = e.target.value; if (sel === null) sel = new Set(list); e.target.checked ? sel.add(x) : sel.delete(x); norm(); label(); onChange(); });
+  el.querySelector('.msa').addEventListener('click', e => { const a = e.target.dataset && e.target.dataset.a; if (!a) return; sel = a === 'all' ? null : a === 'none' ? new Set() : new Set(matched()); norm(); draw(); label(); onChange(); });
+  label(); draw();
+  return {get: () => sel, has: x => sel === null || sel.has(x), setItems(n) { list = n.slice(); sel = null; inp.value = ''; draw(); label(); }};
+}
+function epFilters() {
+  const P = st.ep3, no2full = {};
+  for (const [full, no] of Object.entries(P.adm2no)) (no2full[no] = no2full[no] || []).push(full);
+  const admItems = () => act().filter(a => no2full[a.no]).sort((x, y) => x.s.localeCompare(y.s, 'mn')).map(a => a.s);
+  const paList = () => { const s = msA.get(); const ns = act().filter(a => no2full[a.no] && (s === null || s.has(a.s))); return [...new Set(ns.flatMap(a => no2full[a.no].flatMap(f => P.pabyadm[f] || [])))].sort((x, y) => x.localeCompare(y, 'mn')); };
+  const ch = () => { summary(); panel(); render(); };
+  msA = MS('fA', admItems(), () => { msP.setItems(paList()); ch(); });
+  msP = MS('fP', paList(), ch);
+  msZ = MS('fZ', P.zones, ch);
+  st.epRefreshAdm = () => { msA.setItems(admItems()); msP.setItems(paList()); };
+  document.addEventListener('click', () => document.querySelectorAll('.ms.open').forEach(o => o.classList.remove('open')));
+}
+const sumF = (a, f) => a.reduce((s, x) => s + (f(x) || 0), 0);
+const medF = arr => { const a = arr.filter(x => x !== null && x !== undefined).sort((x, y) => x - y); if (!a.length) return null; const m = Math.floor(a.length / 2); return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2; };
+function cs3(a) {
+  const net = k => a.filter(e => e.s3.net === k).length;
+  return {n: a.length, rev: sumF(a, e => e.s3.rev), med: medF(a.map(e => e.s3.rev)), nrev: a.filter(e => e.s3.rev !== null).length, vis: sumF(a, e => e.s3.vis), dom: sumF(a, e => e.s3.dom), fr: sumF(a, e => e.s3.fr),
+    car: sumF(a, e => e.s3.car), trk: sumF(a, e => e.s3.trk), pos: a.filter(e => e.s3.pos).length, none: net('none'), boost: net('boost'), phone: net('phone'), g4: net('4g'), nopow: a.filter(e => e.s3.pow === 'none').length, perm: a.filter(e => e.s3.perm).length};
+}
+const M6 = x => nf(x / 1e6, 1), K0 = x => nf(Math.round(x));
+function flow3() {
+  const pl = st.ep3.places.filter(plScope), ok = pl.filter(q => !q.fl), fl = pl.filter(q => q.fl);
+  return {n: ok.length, main: sumF(ok, q => q.v), form: sumF(pl, q => q.v), nf: sumF(ok.filter(q => q.via === 'Үгүй'), q => q.v), fl};
+}
+const FLN = {tuj: 'Тужийн нарс', noyon: 'Ноён уул 2-р хэсэг', monkh: 'Хөвсгөлийн Мөнх сарьдаг'};
+function ep3Panel() {
+  const base = st.eps.filter(e => (alOn() || st.epShow[e.sh]) && epScope(e) && infraOK(e)), ex = cs3(base.filter(e => e.l1 === 'ex')), nw = cs3(base.filter(e => e.l1 === 'new')), F = flow3();
+  const t = (lab, a, b) => `<tr><td style="text-align:left">${lab}</td>${E3.ex ? `<td>${a}</td>` : ''}${E3.new ? `<td>${b}</td>` : ''}</tr>`, sm = s => `<br><span class="s">${s}</span>`;
+  let h = `<h2>Статистик — ${alOn() ? (AL.ex && AL.new ? 'бүх цэгүүд' : AL.ex ? 'одоо байгаа цэг' : 'шинээр байгуулах цэг') : 'жагсаалтаар сонгосон цэг'}</h2>`
+    + `<div class="s">Хамрын хийд ${st.exOn[27] ? 'орсон (орлого, зочин, машиныг 2 постод тэн хуваасан)' : 'ороогүй'}; Тост, Тосон бумба ${st.toOn ? 'орсон' : 'ороогүй'}; Хар ямаат ${st.exOn[37] ? 'орсон' : 'ороогүй'}. Тоо — дээрх жагсаалтын сонголт, шүүлтүүрээр.</div>`;
+  if (E3.ex || E3.new) h += `<table class="k"><tr><th></th>${E3.ex ? '<th>Одоо байгаа</th>' : ''}${E3.new ? '<th>Шинэ</th>' : ''}</tr>` + t('Цэгийн тоо', ex.n, nw.n)
+    + t('Жилийн орлого, сая ₮', '<b>' + M6(ex.rev) + '</b>' + sm('бодит'), '<b>' + M6(nw.rev) + '</b>' + sm('төлөвлөсөн'))
+    + t('Орлогын медиан, сая ₮', ex.med === null ? '—' : M6(ex.med), nw.med === null ? '—' : M6(nw.med))
+    + t('Жилд зочлох хүний тоо (дунджаар)', K0(ex.vis) + sm('бодит, 2025'), '≈' + K0(F.main) + sm('тооцоо (7.4)'))
+    + t('<span class="ind">дотоод / гадаад</span>', K0(ex.dom) + ' / ' + K0(ex.fr), '—') + t('Суудлын машин', K0(ex.car), '—') + t('Ачааны машин', K0(ex.trk), '—')
+    + t('ПОС-оор хураамж авдаг / авах', ex.pos, nw.pos) + t('Сүлжээтэй цэг (утас / 4G)', `${ex.phone + ex.g4} <span class="s">(${ex.phone} / ${ex.g4})</span>`, `${nw.phone + nw.g4} <span class="s">(${nw.phone} / ${nw.g4})</span>`)
+    + t('Сүлжээгүй / өсгөгч хэрэгтэй', ex.none + ' / ' + ex.boost, nw.none + ' / ' + nw.boost) + t('Эрчим хүчгүй', ex.nopow, nw.nopow) + t('Байнгын суурин пост', ex.perm, nw.perm) + '</table>';
+  if (E3.new) h += `<div class="box3"><b>Шинээр байгуулах ${nw.n} цэг — нийлбэр</b><br>Хүлээгдэж буй (төлөвлөсөн) орлого: <b>${M6(nw.rev)} сая ₮/жил</b> <span class="s">(${nw.nrev} цэгт утгатай, медиан ${nw.med === null ? '—' : M6(nw.med)} сая)</span><br>`
+    + `Хүлээгдэж буй зочны урсгал: <b>≈${K0(F.main)} хүн/жил</b> <span class="s">— шинэ цэг шаардлагатай гэж үзсэн ${F.n} газар</span><br>&nbsp;үүнээс одоо байгаа цэгээр дамждаггүй (шинэ урсгал): <b>≈${K0(F.nf)}</b>`
+    + (F.fl.length ? `<div class="s" style="margin-top:3px">${F.fl.map(q => FLN[q.fl] + ' (' + K0(q.v) + ')').join(', ')}-ийн утгыг ТХГН-ийн одоогийн зочноос хэт өндөр тул хассан; маягтын утгаар ≈${K0(F.form)}.</div>` : '')
+    + (anyInf() ? '<div class="s">Зочны урсгал газраар бүртгэгдсэн тул дэд бүтцийн шүүлтүүрт хамаарахгүй.</div>' : '') + '</div>';
+  /* ТХГН-ийн ангилал */
+  const PAN = {}; st.pas.forEach(p => { PAN[p.c] = (PAN[p.c] || 0) + 1; });
+  const vAll = st.eps.filter(e => epOn(e) && !off(st.admBy.get(e.no)) && (!msA || msA.has(st.admBy.get(e.no).s)) && (!msP || msP.has(e.p3)) && zOK(e.s3.z) && (st.toOn || !e.to) && infraOK(e));
+  h += `<h2>ТХГН-ийн ангилал</h2><label class="row"><input type="checkbox" data-pacat="1"${st.pacat ? ' checked' : ''}>ТХГН-ийг ангиллаар нь өнгөөр ялгах</label>`
+    + PTY.map(([k, c, l]) => `<label class="row"><input type="checkbox" data-ty="${k}"${TYON[k] ? ' checked' : ''}><span class="sq" style="background:${c ? `var(--c${c})` : '#d9d9d9'};opacity:.7"></span><span>${k} — ${l}</span><span class="cnt">${vAll.filter(e => ptype(e.p3) === k).length} / ${c ? PAN[c] || 0 : 0}</span></label>`).join('')
+    + '<div class="s">Ангиллыг сонгоход/хасахад тухайн ангиллын ТХГН-ийн хил, цэг, очдог газар, зочны урсгал ба статистик дагаж өөрчлөгдөнө. Тоо: харагдаж буй цэг / ТХГН-ийн хил (120 PAs.shp). Өнгөөр ялгахыг дээрх сонголтоор асаана.</div>';
+  return h;
+}
+/* дэд бүтцийн нөхцөлийн тоо (жагсаалт, одоо/шинэ, шүүлтүүрээр) */
+function infraBox() {
+  const base = st.eps.filter(e => epOn(e) && epScope(e));
+  $('infra').innerHTML = INF.map(([k, l, , f]) => `<label class="row"><input type="checkbox" data-inf="${k}"${INFON[k] ? ' checked' : ''}><span>${l}</span><span class="cnt">${base.filter(f).length}</span></label>`).join('')
+    + `<div class="s">Сүлжээгүйн 2, хаалтын 2 сонголт бүлэг дотроо «аль нэг»; бусад нөхцөлтэй хамт «бүгдийг хангасан» цэг харагдана.${INFON.gauto || INFON.gman ? ' Хаалтын мэдээлэл зөвхөн одоо байгаа цэгт бий.' : ''}</div>`;
+  $('nKH').textContent = st.eps.filter(e => e.kh).length;
+  $('nTO').textContent = st.eps.filter(e => e.to && e.l1 === 'new').length;
+}
+/* ---- L8 «Үнэт зүйл» (2026-12-03, хэрэглэгч): «5.1 Site value.xlsx» → adm.uz = [[нэр, төрөл, ТХГН, анхны үндэслэл, ач холбогдол, төлөв, чиг, мониторинг]]
+   хэмжээ — үнэт зүйлийн тоо, өнгө — «доройтож буй» чиг хандлагатай хувь (0 / 1–24 / 25–49 / ≥50%); төрлөөр шүүнэ */
+const UZT = ['Зүйл', 'Экосистем', 'Бүлгэмдэл', 'Экологийн процесс', 'Түүх, соёлын дурсгалт газар', '—'];
+const UZTL = {'—': 'Төрөл тодорхойгүй (маягтын нэмэлт нүд)'};
+st.uzT = Object.fromEntries(UZT.map(k => [k, true]));
+st.uzs = []; st.uzLab = true;
+/* ТХГН-ий (үнэт зүйлийн газар) тооцоо, анги; Хамрын хийд — хилгүй цэг, хасалтыг дагана */
+const uzL = L => { L = L.filter(v => st.uzT[v[1] || '—']); const det = L.filter(v => v[6] === 'доройтож буй').length; return {L, n: L.length, det, pc: L.length ? 100 * det / L.length : 0}; };
+const uzCl = p => p === 0 ? 'u0' : p < 25 ? 'u1' : p < 50 ? 'u2' : 'u3';
+const uzVis = s => !off(st.admBy.get(s.no)) && st.show[uzCl(uzL(s.v).pc)];
+const uzOf = a => { const L = (a.uz || []).filter(v => st.uzT[v[1] || '—']), det = L.filter(v => v[6] === 'доройтож буй').length; return {L, n: L.length, det, pc: L.length ? 100 * det / L.length : 0}; };
+const uzG = a => { if (!a.uz) return 'um'; const p = uzOf(a).pc; return p === 0 ? 'u0' : p < 25 ? 'u1' : p < 50 ? 'u2' : 'u3'; };
+const UZROWS = [['Төрөл', null], ...UZT.map(k => [UZTL[k] || k, v => (v[1] || '—') === k]),
+  ['Ач холбогдол', null], ['маш чухал', v => v[4] === 'маш чухал ач холбогдолтой'], ['чухал', v => v[4] === 'чухал ач холбогдолтой'], ['бага чухал / тодорхойгүй', v => v[4] !== 'маш чухал ач холбогдолтой' && v[4] !== 'чухал ач холбогдолтой'],
+  ['ТХГН-ийг анх байгуулах үндэслэл болсон', v => v[3] === 'тийм'],
+  ['Өнөөгийн төлөв', null], ['сайн', v => v[5] === 'сайн'], ['дунд', v => v[5] === 'дунд'], ['муу', v => v[5] === 'муу'], ['тодорхойгүй', v => v[5] !== 'сайн' && v[5] !== 'дунд' && v[5] !== 'муу'],
+  ['Чиг хандлага', null], ['сайжирч буй', v => v[6] === 'сайжирч буй'], ['тогтвортой', v => v[6] === 'тогтвортой'], ['доройтож буй', v => v[6] === 'доройтож буй'], ['тодорхойгүй', v => !['сайжирч буй', 'тогтвортой', 'доройтож буй'].includes(v[6])],
+  ['Хяналт, мониторинг', null], ['мониторинг хийдэггүй', v => v[7] === 'үгүй']];
+/* L8 самбар — зөвхөн үнэт зүйлийн мэдээлэл, ТХГН-аар (хэрэглэгч, 2026-12-03) */
+const uzRowsHtml = all => `<table class="k"><tr><th></th><th>Тоо</th><th>%</th></tr>` + UZROWS.map(([l, f]) => f ? (n => n || !UZT.includes(l) && !Object.values(UZTL).includes(l) ? `<tr><td style="text-align:left"><span class="ind">${esc(l)}</span></td><td>${n}</td><td>${all.length ? Math.round(100 * n / all.length) : 0}</td></tr>` : '')(all.filter(f).length) : `<tr class="gs"><td colspan="3">${esc(l)}</td></tr>`).join('') + '</table>';
+function uzPanel() {
+  const vs = st.uzs.filter(uzVis), all = vs.flatMap(s => uzL(s.v).L), base = st.uzs.filter(s => !off(st.admBy.get(s.no))).flatMap(s => s.v);
+  let h = `<h2>Үнэт зүйлийн төрөл</h2>` + UZT.map(k => `<label class="row"><input type="checkbox" data-uzt="${esc(k)}"${st.uzT[k] ? ' checked' : ''}><span class="gl"><b>${esc(UZTL[k] || k)}</b></span><span class="cnt">${base.filter(v => (v[1] || '—') === k).length}</span></label>`).join('')
+    + `<div class="s">Төрлийг хасахад ТХГН-ий өнгө (доройтож буй хувь), тоо, нийлбэр дагаж өөрчлөгдөнө.</div>`;
+  h += `<h2>Нийлбэр — ${vs.length} ТХГН, ${all.length} үнэт зүйл</h2>` + uzRowsHtml(all);
+  const rk = vs.map(s => [s, uzL(s.v)]).sort((x, y) => y[1].pc - x[1].pc || y[1].det - x[1].det || y[1].n - x[1].n);
+  h += `<h2>ТХГН-аар — доройтож буй хувиар</h2><div class="lst">` + rk.map(([s, u]) => `<button type="button" class="li" data-us="${st.uzs.indexOf(s)}"><span class="sw" style="background:${GR[uzCl(u.pc)].c};border-radius:3px"></span><span>${esc(s.n)}<br><span class="s" style="text-align:left">${esc(st.admBy.get(s.no).s)}</span></span><span class="s">${u.det} / ${u.n} · ${Math.round(u.pc)}%</span></button>`).join('') + '</div>';
+  return h;
+}
+function uzPop(s) {
+  const a = st.admBy.get(s.no), L = s.v, c = f => L.filter(f).length, det = c(v => v[6] === 'доройтож буй'), cl = uzCl(100 * det / L.length);
+  const rows = [['Хамгаалалтын захиргаа', esc(a.s)], ['Нийт үнэт зүйл', '<b>' + L.length + '</b>'],
+    ['Төрлөөр', UZT.filter(k => c(v => (v[1] || '—') === k)).map(k => esc(k === '—' ? 'тодорхойгүй' : k) + ' ' + c(v => (v[1] || '—') === k)).join(' · ')],
+    ['Маш чухал / чухал', c(v => v[4] === 'маш чухал ач холбогдолтой') + ' / ' + c(v => v[4] === 'чухал ач холбогдолтой')],
+    ['ТХГН-ийг анх байгуулах үндэслэл болсон', c(v => v[3] === 'тийм')],
+    ['Төлөв: сайн / дунд / муу', c(v => v[5] === 'сайн') + ' / ' + c(v => v[5] === 'дунд') + ' / <b>' + c(v => v[5] === 'муу') + '</b>'],
+    ['Чиг: сайжирч / тогтвортой / доройтож', c(v => v[6] === 'сайжирч буй') + ' / ' + c(v => v[6] === 'тогтвортой') + ' / <b>' + det + '</b> (' + Math.round(100 * det / L.length) + '%)'],
+    ['Мониторинг хийдэггүй', c(v => v[7] === 'үгүй')]];
+  const list = L.map(v => `<div style="margin:4px 0;line-height:1.35"><b>${esc(v[0])}</b> <span class="s">${esc(v[1] || 'төрөл тодорхойгүй')}</span><br><span class="s">${esc(v[4] || '—')} · төлөв: ${esc(v[5] || '—')} · чиг: </span>${v[6] === 'доройтож буй' ? '<b style="color:var(--u3)">доройтож буй</b>' : `<span class="s">${esc(v[6] || '—')}</span>`}<span class="s"> · мониторинг: ${esc(v[7] || '—')}${v[3] === 'тийм' ? ' · анхны үндэслэл' : ''}</span></div>`).join('');
+  return `<div class="ph"><span class="sw" style="background:${GR[cl].c};width:12px;height:12px;border-radius:3px;margin-right:6px"></span>${esc(s.n)}</div><div class="pg" style="color:var(--ink2)">Хамгааллын үнэт зүйл · ${esc(GR[cl].l)}</div>`
+    + `<table>${rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table><div class="ps">Үнэт зүйлийн жагсаалт (${L.length})</div>${list}`;
+}function epPanel() {
+  const sel = st.eps.filter(epVis), keys = Object.keys(EPS).filter(k => alOn() ? sel.some(e => e.sh === k) : st.epShow[k]);
+  const cols = [...(keys.length > 1 ? keys.map(k => [k, sel.filter(e => e.sh === k)]) : []), ['all', sel]];
+  const rows = [['Цэгийн тоо', es => es.length, 0], ['Захиргааны тоо', es => new Set(es.map(e => e.no)).size, 0], ['ТХГН-ий тоо', es => new Set(es.map(e => e.pa)).size, 0],
+    ['Орлого (бодит + төлөвлөсөн), сая ₮', es => es.reduce((s, e) => s + e.rev, 0), 1], ['  одоогийн бодит', es => es.filter(epAct).reduce((s, e) => s + e.rev, 0), 1], ['  төлөвлөсөн (шинэ цэг)', es => es.filter(e => !epAct(e)).reduce((s, e) => s + e.rev, 0), 1], ['Өсөлттэй орлого, сая ₮', es => es.reduce((s, e) => s + epInc(e), 0), 1],
+    ['Өсөлт, сая ₮', es => es.reduce((s, e) => s + epInc(e) - e.rev, 0), 1], ['АЖ бүсийн ойролцоо', es => es.filter(e => e.tz).length, 0]];
+  let h = `<details class="agd" open><summary>Нэгтгэл — сонгогдсон ${sel.length} цэг</summary><table class="k ag"><tr><th></th>${cols.map(([k]) => `<th>${k === 'all' ? 'Нийт' : `<span class="sw" style="background:${EPS[k].c};border-radius:7px;width:11px;height:11px"></span>`}</th>`).join('')}</tr>`
+    + rows.map(([l, f, d]) => `<tr><td>${l.startsWith('  ') ? '<span class="ind">' + esc(l.trim()) + '</span>' : esc(l)}</td>${cols.map(([, es]) => `<td>${nf(f(es), d)}</td>`).join('')}</tr>`).join('') + '</table></details>';
+  const byA = new Map();
+  for (const e of sel) { const o = byA.get(e.no) || {n: 0, rev: 0}; o.n++; o.rev += e.rev; byA.set(e.no, o); }
+  h += `<h2>Захиргаагаар (${byA.size})</h2><table class="k"><tr><th style="text-align:left">Захиргаа</th><th>Цэг</th><th>Орлого, сая ₮</th></tr>`
+    + [...byA.entries()].sort((x, y) => y[1].rev - x[1].rev).map(([no, o]) => `<tr><td style="text-align:left">${st.admBy.get(no).lb}. ${esc(st.admBy.get(no).s)}</td><td>${o.n}</td><td>${nf(o.rev, 1)}</td></tr>`).join('') + '</table>';
+  h += `<h2>Цэгийн жагсаалт (эрэмбээр)</h2><div class="lst">` + [...sel].sort((x, y) => epRk(x) - epRk(y) || y.rev - x.rev).map(e =>
+    `<button type="button" class="li" data-ep="${st.eps.indexOf(e)}"><span class="sw" style="background:${EPS[e.sh].c};border-radius:7px"></span><span>${esc(e.n)}<br><span class="s" style="text-align:left">${esc(st.admBy.get(e.no).s)}</span></span><span class="s">${e.rk ? '#' + e.rk + ' · ' : ''}${nf(e.rev, e.rev % 1 ? 2 : 0)}</span></button>`).join('') + '</div>';
+  return h;
+}
+/* ---- L2 «Засаг захиргааны нэгжээр» (value 10; 2026-12-07, хэрэглэгч) ----
+   аймаг_L2.json (скрипт\aimag_ugugdul_beltgekh.py): pa — [ТХГН id, аймаг доторх га] (жагсаалт нь pa.am-аар), sp — УТХГН-тэй сум [нэр, сумын нутгийн %],
+   rs — аймаг хариуцах (захиргаагүй) БНГ, ДГ, tz — улсын аялал жуулчлалын бүс, bn/bnp/bnr — БНАТ 2025 (нийт / УТХГН-тэй сумдын / аймгийн түвшний), ₮ */
+const CATAB = {1: 'ДЦГ', 2: 'БЦГ', 3: 'БНГ', 4: 'ДГ'};
+/* bt — БНАТ төрлөөр (Төрийн сан, BNAT export.xlsx); bnrt — аймаг/нийслэлийн төсөвт шууд орох («XX90 … шууд») орлогын задаргаа.
+   хэрэглэгч (2026-12-07): «Усны төлбөр (Аймгийн төсөвт орох БНАТ)»; уснаас өөр төлбөр орсон бол «Усны ба бусад БНАТ» + задаргаа */
+function bnrLab(g) {
+  const oth = g.bnrt.some(([k]) => !k.startsWith('Ус,')), T = g.ub ? 'Нийслэлийн' : 'Аймгийн';
+  return oth ? `Усны ба бусад БНАТ (${T} төсөвт орох)` : `Усны төлбөр (${T} төсөвт орох БНАТ)`;
+}
+function agPop(g) {
+  const na = t => `<span class="na">${t}</span>`, P = pid => st.paBy.get(pid), U = g.ub;
+  const cnt = arr => [1, 2, 3, 4].map(c => [c, arr.filter(([pid]) => P(pid).c === c).length]).filter(x => x[1]).map(([c, n]) => CATAB[c] + ' ' + n).join(' · ');
+  const paRow = ([pid, ha]) => { const p = P(pid), a = p.a ? st.admBy.get(p.a) : null;
+    return [`<span class="ind">${esc(p.n)}</span> <span class="s">${esc(p.ab)} · ${a ? esc(a.s) : 'захиргаагүй'}${p.am.length > 1 ? ' · ' + p.am.length + ' аймагт' : ''}</span>`, nf(ha) + ' га']; };
+  const rsHa = g.rs.reduce((x, r) => x + r[1], 0);
+  /* аймагт орших БНГ, ДГ (захиргаатай, захиргаагүй) — үнэт зүйл нь ТХГН-ий хэсгээр (uzs.au → aus.pid) */
+  const bg = g.pa.filter(([pid]) => P(pid).c >= 3), bgIds = new Set(bg.map(r => r[0]));
+  const ss = st.uzs.filter(s => s.au.some(j => bgIds.has(st.aus[j].pid)));
+  const withD = new Set(ss.flatMap(s => s.au.map(j => st.aus[j].pid)).filter(pid => bgIds.has(pid)));
+  const L = ss.flatMap(s => s.v), c = f => L.filter(f).length, det = c(v => v[6] === 'доройтож буй');
+  const S = U ? 'дүүрэг' : 'сум';
+  const sec = [
+    ['1. Ерөнхий мэдээлэл', [[U ? 'Нийслэл' : 'Аймгийн төв', esc(g.ctr) + (U ? '' : ` <span class="s">(${esc(g.csm)} сум)</span>`)], ['Нутаг дэвсгэр', nf(g.ha / 100) + ' км²'],
+      [U ? 'Дүүргийн тоо' : 'Сумын тоо', '<b>' + g.ns + '</b>']]],
+    ['2. Тусгай хамгаалалттай газар нутаг', g.pa.length ? [['ТХГН-ийн тоо', '<b>' + g.pa.length + '</b> <span class="s">(' + cnt(g.pa) + ')</span>'],
+      ['УТХГН-ий талбай (аймаг доторх)', nf(g.paha) + ' га'], ['Нутаг дэвсгэрийн эзлэх хувь', '<b>' + nf(g.pct, 1) + '%</b>'], ...g.pa.map(paRow)] : [[na('УТХГН байхгүй')]]],
+    [`3. УТХГН-тэй ${S}`, g.sp.length ? [[`Нийт ${g.ns} ${U ? 'дүүргээс' : 'сумаас'}`, '<b>' + g.sp.length + '</b>'],
+      [`<span class="s">хувь — тухайн ${U ? 'дүүргийн' : 'сумын'} нутаг дэвсгэрт УТХГН-ий эзлэх хувь</span>`], ...g.sp.map(([n, p]) => [`<span class="ind">${esc(n)}</span>`, nf(p, 1) + '%'])]
+      : [[`Нийт ${g.ns} ${U ? 'дүүргээс' : 'сумаас'}`, '<b>0</b>']]],
+    ['4. Улсын аялал жуулчлалын бүс', g.tz.length ? [['Бүсийн тоо', '<b>' + g.tz.length + '</b>'], ...g.tz.map(n => [`<span class="ind">${esc(n)}</span>`, ''])] : [['Бүсийн тоо', '0']]],
+    ['5. БНАТ-ийн орлого (2025 оны гүйцэтгэл, Төрийн сан)', [[(U ? 'Нийслэлийн' : 'Аймгийн') + ' нийт, тэрбум ₮', '<b>' + nf(g.bn / 1e9, 1) + '</b>'],
+      ['<span class="s">үүнээс төрлөөр, сая ₮</span>', ''], ...g.bt.map(([k, v]) => [`<span class="ind">${esc(k)}</span>`, nf(v / 1e6, 1)]),
+      [`УТХГН-тэй ${U ? 'дүүргүүдийн' : 'сумдын'}, тэрбум ₮`, nf(g.bnp / 1e9, 1) + ` <span class="s">(${g.bn ? nf(100 * g.bnp / g.bn, 1) : 0}%)</span>`],
+      [bnrLab(g) + ', тэрбум ₮', '<b>' + nf(g.bnr / 1e9, 1) + '</b>'],
+      ...(g.bnrt.length > 1 ? [['<span class="s">үүнээс, сая ₮</span>', ''], ...g.bnrt.map(([k, v]) => [`<span class="ind">${esc(k)}</span>`, nf(v / 1e6, 1)])] : [])]],
+    [`6. ${U ? 'Нийслэл' : 'Аймаг'} хариуцах БНГ, ДГ (хамгаалалтын захиргаагүй)`, g.rs.length ? [['Тоо', '<b>' + g.rs.length + '</b> <span class="s">(' + cnt(g.rs) + ')</span>'],
+      ['Талбай (аймаг доторх)', nf(rsHa) + ' га'], ['Нутаг дэвсгэрийн эзлэх хувь', nf(100 * rsHa / g.ha, 2) + '%'], ...g.rs.map(paRow)] : [[na('байхгүй')]]],
+    ['7. БНГ, ДГ-ын хамгааллын үнэт зүйл (5.1 Site value)', bg.length ? [
+      [(U ? 'Нийслэлд' : 'Аймагт') + ' орших БНГ, ДГ', `<b>${bg.length}</b> <span class="s">(захиргаатай ${bg.filter(r => P(r[0]).a).length} · захиргаагүй ${bg.filter(r => !P(r[0]).a).length})</span>`],
+      ['Үнэт зүйлийн мэдээлэлтэй', withD.size ? `<b>${withD.size}</b> <span class="s">(${[...withD].map(pid => esc(P(pid).n)).join(', ')})</span>` : '<b>0</b>'],
+      ...(L.length ? [['Нийт үнэт зүйл', '<b>' + L.length + '</b>'],
+        ['Төрлөөр', UZT.filter(k => c(v => (v[1] || '—') === k)).map(k => esc(k === '—' ? 'тодорхойгүй' : k) + ' ' + c(v => (v[1] || '—') === k)).join(' · ')],
+        ['Маш чухал / чухал', c(v => v[4] === 'маш чухал ач холбогдолтой') + ' / ' + c(v => v[4] === 'чухал ач холбогдолтой')],
+        ['ТХГН-ийг анх байгуулах үндэслэл болсон', c(v => v[3] === 'тийм')],
+        ['Төлөв: сайн / дунд / муу', c(v => v[5] === 'сайн') + ' / ' + c(v => v[5] === 'дунд') + ' / <b>' + c(v => v[5] === 'муу') + '</b>'],
+        ['Чиг: сайжирч / тогтвортой / доройтож', c(v => v[6] === 'сайжирч буй') + ' / ' + c(v => v[6] === 'тогтвортой') + ' / <b>' + det + '</b> (' + Math.round(100 * det / L.length) + '%)'],
+        ['Мониторинг хийдэггүй', c(v => v[7] === 'үгүй')],
+        [`<details><summary>Үнэт зүйлийн жагсаалт (${L.length})</summary>` + ss.map(s => `<div style="margin:5px 0 1px;font-weight:bold">${esc(s.n)} <span class="s">· ${esc(st.admBy.get(s.no).s)}</span></div>`
+          + s.v.map(v => `<div style="margin:2px 0 2px 10px;line-height:1.35">${esc(v[0])} <span class="s">${esc(v[1] || 'төрөл тодорхойгүй')} · төлөв: ${esc(v[5] || '—')} · чиг: </span>${v[6] === 'доройтож буй' ? '<b style="color:var(--u3)">доройтож буй</b>' : `<span class="s">${esc(v[6] || '—')}</span>`}</div>`).join('')).join('') + '</details>']] : []),
+      ...(bg.length > withD.size ? [['Мэдээлэлгүй', `<span class="na">${bg.filter(r => !withD.has(r[0])).map(r => esc(P(r[0]).n)).join(', ')}</span>`]] : [])
+    ] : [[na('БНГ, ДГ байхгүй')]]]
+  ];
+  return `<div class="ph"><span class="sw" style="background:var(--navy);border-radius:${U ? 3 : 7}px"></span>${esc(g.n)}</div><div class="pg" style="color:var(--navy)">${U ? 'Нийслэл' : 'Аймаг'} · засаг захиргааны нэгж</div>`
+    + sec.map(s => `<div class="ps">${s[0]}</div><table>${s[1].filter(Boolean).map(r => r.length === 1 ? `<tr><td colspan="2" style="width:auto;color:var(--ink);text-align:left;line-height:1.4">${r[0]}</td></tr>` : `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table>`).join('');
+}
+function agPanel() {
+  const N = st.agn, rows = [...st.ags].sort((x, y) => y.pct - x.pct), sm = f => st.ags.reduce((x, g) => x + f(g), 0);
+  const lnk = 'border:0;background:none;color:inherit;font:inherit;text-decoration:underline;cursor:pointer;padding:0;text-align:left';
+  let h = `<h2>Аймаг, нийслэл — УТХГН-ий эзлэх хувиар</h2><table class="k"><tr><th style="text-align:left">Нэгж</th><th>ТХГН</th><th>Нутгийн %</th><th>УТХГН-тэй сум</th><th>Хариуцах БНГ, ДГ</th><th>БНАТ, тэрбум ₮</th></tr>`
+    + rows.map(g => `<tr><td style="text-align:left"><button type="button" data-ag="${st.ags.indexOf(g)}" style="${lnk}">${esc(g.n)}</button></td><td>${g.pa.length}</td><td>${nf(g.pct, 1)}</td><td>${g.sp.length} / ${g.ns}</td><td>${g.rs.length}</td><td>${nf(g.bn / 1e9, 1)}</td></tr>`).join('')
+    + `<tr><td style="text-align:left"><b>Улсын хэмжээнд</b></td><td><b>${st.pas.length}</b></td><td><b>${nf(100 * N.pa_ha / N.nat_ha, 1)}</b></td><td><b>${sm(g => g.sp.length)} / ${sm(g => g.ns)}</b></td><td><b>${new Set(st.ags.flatMap(g => g.rs.map(r => r[0]))).size}</b></td><td><b>${nf(sm(g => g.bn) / 1e9, 1)}</b></td></tr></table>`
+    + `<div class="s">Нэр дээр дарахад тухайн аймаг руу очиж мэдээллийн самбар нээгдэнэ. ТХГН — тухайн аймагт орших (хэд хэдэн аймагт орших ТХГН аймаг бүрт тоологдоно), «Улсын хэмжээнд» мөрөнд давхардалгүй. УТХГН-тэй сум — нийслэлд дүүрэг. БНАТ — Төрийн сангийн 2025 оны гүйцэтгэл, бүх төрөл (BNAT export.xlsx; улсын дүн 286,375.8 сая ₮).</div>`;
+  h += `<h2>БНАТ (2025), төрлөөр</h2><table class="k"><tr><th style="text-align:left">Төрөл</th><th>тэрбум ₮</th><th>%</th></tr>`
+    + N.types.map(([k, v]) => `<tr><td style="text-align:left">${esc(k)}</td><td>${nf(v / 1e9, 1)}</td><td>${nf(100 * v / sm(g => g.bn), 1)}</td></tr>`).join('') + '</table>';
+  return h;
+}
+function setLayer(n) {
+  st.ly = n;
+  for (const i of [2, 10]) $('lb' + i).classList.toggle('on', i === n);
+  const rb = $('lay').querySelector(`input[value="${n}"]`);
+  if (rb) rb.checked = true;
+  svg.classList.remove('ly1', 'ly2', 'ly3', 'ly4', 'ly5', 'ly6', 'ly7', 'ly8', 'ly9', 'ly10');
+  svg.classList.add('ly' + n);
+  document.body.classList.toggle('ly6on', n === 6);
+  document.body.classList.toggle('ly9on', n === 9);
+  document.body.classList.toggle('ly10on', n === 10);
+  for (const d of document.querySelectorAll('.nl')) d.hidden = !(d.getAttribute('data-ly') === 'all' || Number(d.getAttribute('data-ly')) === n);
+  setHl(null);
+  setAgHl(null);
+  groupRows();
+  if (st.sel && ((st.sel.kind === 'a' && !shown(st.sel.a)) || (st.sel.kind === 'e' && n !== 6) || (st.sel.kind === 'u' && n !== 9) || (st.sel.kind === 'g') !== (n === 10))) closeSel();
+  if (st.sel) $('pc').innerHTML = popHtml(st.sel);
+  summary();
+  panel();
+  render();
+}
+
+/* ---- build ---- */
+function build(recs) {
+  const edges = {s: [], a: [], b: []};
+  let land = '';
+  for (const r of recs) {
+    if (r.t === 'meta') st.meta = r;
+    else if (r.t === 'aimag') st.aimags.push(r);
+    else if (r.t === 'pa') st.pas.push(r);
+    else if (r.t === 'tz') st.tzs.push(r);
+    else if (r.t === 'adm') st.adms.push(r);
+    else if (r.t === 'sc') st.scs.push(r);
+    else if (r.t === 'sc2') st.sc2.push(r);
+    else if (r.t === 'au') st.aus.push(r);
+    else if (r.t === 'ep') st.eps.push(r);
+    else if (r.t === 'fls') st.fls = r;
+    else if (r.t === 'logo') st.logos.set(r.k, r);
+    else if (r.t === 'ep3') st.ep3 = r;
+    else if (r.t === 'uzs') st.uzs.push(r);
+    else if (r.t === 'ag') st.ags.push(r);
+    else if (r.t === 'agn') st.agn = r;
+    else if (r.t === 'edge' && edges[r.k]) edges[r.k].push(r.d);
+    else if (r.t === 'land') land = r.d;
+  }
+  if (!st.meta) throw new Error('meta');
+  if (st.ags.length !== 22 || !st.agn) throw new Error('аймаг 22 биш');
+  /* лого: захиргаа бүрт нэг удаа HTML элемент үүсгэнэ (render бүрт дахин ачаалахгүй) */
+  for (const a of st.adms) if (a.dn) {
+    a.lgEl = document.createElement('div'); a.lgEl.className = 'lgs';
+    for (const k of a.dn) { const L = st.logos.get(k), im = document.createElement('img'); im.dataset.k = k; im.src = L.src; im.alt = L.n; im.style.width = lgW(k).toFixed(1) + 'px'; im.style.height = L.dh + 'px'; a.lgEl.appendChild(im); }
+    $('lgl').appendChild(a.lgEl);
+  }
+  if (st.adms.filter(a => a.dn).length !== 11 || st.adms.some(a => (a.dn || []).some(k => !st.logos.has(k)))) throw new Error('түншийн лого');
+  for (const [no, nm] of Object.entries(EXPECT)) {
+    const a = st.adms.find(x => x.no === Number(no));
+    if (!a || a.s !== nm) throw new Error('№' + no + ' ≠ ' + nm);
+  }
+  for (const a of st.adms) {
+    a.g = GR.d.nos.includes(a.no) ? 'd' : GR.b.nos.includes(a.no) ? 'b' : 'o';
+    a.c = GR.c.nos.includes(a.no);
+    a.acc = ACC.includes(a.no);
+  }
+  /* Дугаар = METT онооны дундаж хувиар ихээс бага руу (хэрэглэгч, 2026-12-03). Тэнцвэл жишиг паркийн эрэмбээр
+     (бага нь түрүүнд; эрэмбэгүй нь сүүлд), дараа нь нэгтгэлийн №-оор. METT-гүй захиргаа дугааргүй, жагсаалтын төгсгөлд. */
+  const hasM = a => typeof a.v.mett === 'number' && isFinite(a.v.mett);
+  const rk = a => a.v.rank > 0 ? a.v.rank : Infinity;
+  const byM = st.adms.filter(hasM).sort((p, q) => Math.abs(q.v.mett - p.v.mett) > 1e-9 ? q.v.mett - p.v.mett : rk(p) - rk(q) || p.no - q.no);
+  /* 2026-12-07 (хэрэглэгч): 41 захиргаа 1–41 дараалан, анхдагчаар хасагдсан Хамрын хийд, Хар ямаат — 42, 43 */
+  [...byM.filter(a => EXN[a.no] === undefined), ...byM.filter(a => EXN[a.no] !== undefined)].forEach((a, i) => { a.rn = i + 1; a.lb = String(a.rn); });
+  st.adms.filter(a => !hasM(a)).forEach((a, i) => { a.rn = byM.length + 1 + i; a.lb = ''; });
+  if (ACC.length !== 17 || ACC.some(no => !st.adms.some(a => a.no === no))) throw new Error('Хурдасгуур 17 биш');
+  st.adms.sort((p, q) => p.rn - q.rn);
+  for (const sc of st.scs) st.scBy.set(sc.no, sc);
+  for (const sc of st.sc2) st.sc2By.set(sc.no, sc);
+  for (const p of st.pas) st.paBy.set(p.id, p);
+  for (const z of st.tzs) st.tzBy.set(z.id, z);
+  /* захиргааны хэсэг: хуваагдаагүй ТХГН-д полигоноо ашиглана */
+  for (const u of st.aus) {
+    if (!u.d) u.d = st.paBy.get(u.pid).d;
+    if (!st.auBy.has(u.no)) st.auBy.set(u.no, []);
+    st.auBy.get(u.no).push(u);
+  }
+  if (st.adms.filter(a => a.bx).length !== 41) throw new Error('байр.xlsx 41 биш');
+  for (const a of st.adms) { st.admBy.set(a.no, a); a.d = (st.auBy.get(a.no) || []).map(u => u.d).join(''); }
+  svg.textContent = '';
+  const defs = mk('defs', {}, svg);
+  hatch = mk('pattern', {id: 'hatch', patternUnits: 'userSpaceOnUse', width: 100, height: 100, patternTransform: 'rotate(45)'}, defs);
+  hatchLn = mk('path', {d: 'M50 0V100', 'stroke-width': 10}, hatch);
+  mk('path', {d: land, class: 'land'}, svg);
+  mk('path', {d: edges.b.join(''), class: 'band', 'vector-effect': 'non-scaling-stroke'}, svg);
+  const gZ = mk('g', {class: 'zh'}, svg);
+  for (const z of st.tzs) mk('path', {d: z.d, 'data-z': z.id}, gZ);
+  const gPa = mk('g', {class: 'pas'}, svg);
+  for (const p of st.pas) {
+    const pa = p.a ? st.admBy.get(p.a) : null;
+    const pel = mk('path', {d: p.d, 'data-i': p.id, class: 'pa pc' + p.c + ' g-' + (pa ? pa.g : 'n') + (pa && pa.c ? ' cand' : '') + (pa && pa.acc ? ' acc' : '') + (pa && pa.fv && pa.fv.r === 1 ? ' f1' : '') + (pa ? ' lk' : ''), 'vector-effect': 'non-scaling-stroke'}, gPa);
+    if (pa) { if (!st.paEl.has(pa.no)) st.paEl.set(pa.no, []); st.paEl.get(pa.no).push(pel); }
+  }
+  /* Layer 2, 5: захиргааны хэсэг */
+  st.aus.forEach((u, i) => {
+    const a = st.admBy.get(u.no);
+    const el = mk('path', {d: u.d, 'data-u': i, class: 'au' + (a.fv ? ` fv r${a.fv.r}` : ''), 'vector-effect': 'non-scaling-stroke',
+      style: `--lk:var(--c${st.paBy.get(u.pid).c})` + (a.fv ? `;--ll:var(--l${a.fv.ln})` : '')}, gPa);
+    if (!st.auEl.has(u.no)) st.auEl.set(u.no, []);
+    st.auEl.get(u.no).push(el);
+  });
+  /* L8: үнэт зүйлийн ТХГН (захиргааны хэсгүүдээр) */
+  const gTz = mk('g', {}, svg);
+  for (const z of st.tzs) mk('path', {d: z.d, class: 'tzv', 'vector-effect': 'non-scaling-stroke'}, gTz);
+  /* L2: аймгийн нутаг (курсор, дарах) — ТХГН, бүсийн дээр, хилийн шугамын доор */
+  const gAg = mk('g', {}, svg);
+  st.ags.forEach((g, i) => { g.el = mk('path', {d: g.d, 'data-ag': i, class: 'agp', 'vector-effect': 'non-scaling-stroke'}, gAg); });
+  for (const k of ['s', 'a', 'b']) mk('path', {d: edges[k].join(''), class: 'ln ln-' + k, 'vector-effect': 'non-scaling-stroke'}, svg);
+  selEl = mk('path', {d: '', class: 'sel', 'vector-effect': 'non-scaling-stroke'}, svg);
+}
+
+function ui() {
+  groupRows();
+  $('lay').addEventListener('change', e => { if (e.target.name === 'ly') setLayer(Number(e.target.value)); });
+  $('grp').addEventListener('change', e => {
+    const k = e.target.getAttribute('data-e');
+    if (k) {
+      st.epShow[k] = e.target.checked;
+      if (st.sel && st.sel.kind === 'e' && !epVis(st.sel.e)) closeSel();
+      summary(); panel(); render();
+      return;
+    }
+    const g = e.target.getAttribute('data-g');
+    if (!g) return;
+    st.show[g] = e.target.checked;
+    if (st.sel && st.sel.kind === 'a' && !shown(st.sel.a)) closeSel();
+    syncGroups();
+  });
+  $('side').addEventListener('click', e => {
+    const a = e.target.closest && e.target.closest('[data-dna]');
+    if (!a) return;
+    e.preventDefault();
+    st.dnSel = a.getAttribute('data-dna') === 'all' ? null : new Set();
+    summary(); panel(); render();
+  });  $('side').addEventListener('change', e => {
+    const T = e.target, ga = k => T.getAttribute && T.getAttribute(k), full = () => { summary(); panel(); render(); };
+    /* Хамрын хийд / Хар ямаат оруулах (бүх давхарга) */
+    if (ga('data-x')) {
+      const no = Number(ga('data-x'));
+      st.exOn[no] = T.checked;
+      for (const c of document.querySelectorAll(`input[data-x="${no}"]`)) c.checked = T.checked;
+      if (st.sel && ((st.sel.kind === 'a' && off(st.sel.a)) || (st.sel.kind === 'e' && off(st.admBy.get(st.sel.e.no))))) closeSel();
+      if (st.epRefreshAdm) st.epRefreshAdm();
+      groupRows(); return full();
+    }
+    if (ga('data-dn')) {
+      if (!st.dnSel) st.dnSel = new Set(st.logos.keys());
+      T.checked ? st.dnSel.add(ga('data-dn')) : st.dnSel.delete(ga('data-dn'));
+      if (st.dnSel.size === st.logos.size) st.dnSel = null;
+      return full();
+    }
+    if (ga('data-al')) {
+      const k = ga('data-al');
+      if (k === 'all') AL.ex = AL.new = T.checked; else AL[k] = T.checked;
+      if (st.sel && st.sel.kind === 'e' && !epVis(st.sel.e)) closeSel();
+      groupRows(); return full();
+    }
+    if (ga('data-uzl')) { st.uzLab = T.checked; return render(); }
+    if (ga('data-uzt')) { st.uzT[ga('data-uzt')] = T.checked; return full(); }
+    if (ga('data-inf')) { INFON[ga('data-inf')] = T.checked; return full(); }
+    if (ga('data-ty')) { TYON[ga('data-ty')] = T.checked; return full(); }
+    if (ga('data-pacat')) { st.pacat = T.checked; return render(); }
+    if (T.id === 'oTO') { st.toOn = T.checked; return full(); }
+    const l = e.target.getAttribute && e.target.getAttribute('data-l');
+    if (!l) return;
+    const on = e.target.checked;
+    if (l === 'n') st.anames = on;
+    else if (l === 'lb') st.labels = on;
+    else if (l === 'sc') { st.scOn = on; summary(); return render(); }
+    else if (l === 'pt') { st.ptOn = on; return render(); }
+    else svg.classList.toggle('no-' + l, !on);
+    if (!on && st.sel && ((l === 'tz' && st.sel.kind === 'z') || (l === 'pa' && st.sel.kind === 'p'))) closeSel(); else render();
+  });
+  $('panel').addEventListener('click', e => {
+    const bga = e.target.closest('button[data-ag]');
+    if (bga) { const g = st.ags[Number(bga.getAttribute('data-ag'))]; openSel({kind: 'g', g, at: [g.cx, g.cy]}, true); return; }
+    const bu = e.target.closest('button[data-us]');
+    if (bu) { const s = st.uzs[Number(bu.getAttribute('data-us'))]; openSel({kind: 'u', s, at: [s.x, s.y]}, false); return; }
+    const be = e.target.closest('button[data-ep]');
+    if (be) {
+      const ep = st.eps[Number(be.getAttribute('data-ep'))];
+      openSel({kind: 'e', e: ep, at: [ep.x, ep.y]}, false);
+      flyTo(ep.x, ep.y, Math.min(st.s, st.fit / 6));
+      return;
+    }
+    const b = e.target.closest('button[data-a]');
+    const a = b ? st.admBy.get(Number(b.getAttribute('data-a'))) : null;
+    if (a) openSel({kind: 'a', a, at: [a.x, a.y]}, true);
+  });
+  $('q').addEventListener('input', () => { if (st.ly >= 3) setLayer(2); else panel(); });
+  $('q').addEventListener('keydown', e => {
+    if (e.key !== 'Enter') return;
+    const b = document.querySelector('#panel .li');
+    if (b) { const a = st.admBy.get(Number(b.getAttribute('data-a'))); openSel({kind: 'a', a, at: [a.x, a.y]}, true); }
+  });
+  $('px').addEventListener('click', closeSel);
+  $('zin').addEventListener('click', () => { const [w, h] = size(); zoomAt(w / 2, h / 2, 1.6); });
+  $('zout').addEventListener('click', () => { const [w, h] = size(); zoomAt(w / 2, h / 2, 1 / 1.6); });
+  $('home').addEventListener('click', home);
+
+  const ptrs = new Map();
+  let drag = null, pinch = null, moved = false, downHit = null;
+  const baseline = () => {
+    const p = [...ptrs.values()];
+    drag = p.length === 1 ? {x: p[0][0], y: p[0][1], cx: st.cx, cy: st.cy} : null;
+    pinch = p.length >= 2 ? {d: Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1]) || 1, mx: (p[0][0] + p[1][0]) / 2, my: (p[0][1] + p[1][1]) / 2} : null;
+  };
+  svg.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    cancelAnimationFrame(anim);
+    ptrs.set(e.pointerId, local(e));
+    if (ptrs.size === 1) { moved = false; downHit = hitAt(local(e), e); }
+    baseline();
+  });
+  svg.addEventListener('pointermove', e => {
+    if (!ptrs.has(e.pointerId)) {
+      if (e.pointerType !== 'mouse') return;
+      const pos = local(e), h = hitAt(pos, e), was = st.hover;
+      st.hover = h;
+      svg.style.cursor = h ? 'pointer' : '';
+      if (h) showTip(h, pos); else tip.style.display = 'none';
+      setHl((st.ly === 2 || st.ly === 5) && h && h.kind === 'a' ? h.a.no : null);
+      setAgHl(st.ly === 10 && h && h.kind === 'g' ? h.g : null);
+      if (hk(was) !== hk(h) && ((was && 'aeug'.includes(was.kind)) || (h && 'aeug'.includes(h.kind)))) render();
+      return;
+    }
+    ptrs.set(e.pointerId, local(e));
+    const p = [...ptrs.values()];
+    if (drag && p.length === 1) {
+      const dx = p[0][0] - drag.x, dy = p[0][1] - drag.y;
+      if (!moved && Math.abs(dx) + Math.abs(dy) < 5) return;
+      if (!moved) { moved = true; try { svg.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ } svg.classList.add('drag'); dropHover(); }
+      st.cx = drag.cx - dx * st.s;
+      st.cy = drag.cy - dy * st.s;
+      clampC();
+      render();
+    } else if (pinch && p.length >= 2) {
+      moved = true;
+      const d = Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1]) || 1, mx = (p[0][0] + p[1][0]) / 2, my = (p[0][1] + p[1][1]) / 2;
+      st.cx -= (mx - pinch.mx) * st.s;
+      st.cy -= (my - pinch.my) * st.s;
+      zoomAt(mx, my, d / pinch.d);
+      pinch = {d, mx, my};
+    }
+  });
+  const endPtr = e => { if (!ptrs.delete(e.pointerId)) return; svg.classList.remove('drag'); baseline(); };
+  svg.addEventListener('pointerup', endPtr);
+  svg.addEventListener('pointercancel', endPtr);
+  svg.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && !ptrs.size) { setHl(null); setAgHl(null); if (st.hover) { dropHover(); render(); } } });
+  svg.addEventListener('click', e => {
+    if (moved) { moved = false; return; }
+    const h = downHit;
+    downHit = null;
+    if (!h) { closeSel(); return; }
+    const at = h.kind === 'g' ? [h.g.cx, h.g.cy] : h.kind === 'u' && h.bd ? [h.s.x, h.s.y] : h.kind === 'e' ? [h.e.x, h.e.y] : h.sc ? [h.sc.x, h.sc.y] : h.kind === 'a' && !h.p ? [h.a.x, h.a.y] : toMap(...local(e));
+    openSel({...h, at}, false);
+  });
+  svg.addEventListener('dblclick', e => { e.preventDefault(); zoomAt(...local(e), 2); });
+  box.addEventListener('wheel', e => {
+    if (e.target.closest('.pop')) return;
+    e.preventDefault();
+    cancelAnimationFrame(anim);
+    const unit = e.deltaMode === 1 ? 0.05 : e.deltaMode === 2 ? 1 : 0.0015;
+    zoomAt(...local(e), Math.exp(-e.deltaY * unit));
+  }, {passive: false});
+  box.addEventListener('keydown', e => {
+    if (e.target.closest('.pop')) return;
+    const [w, h] = size(), d = 80 * st.s;
+    switch (e.key) {
+      case '+': case '=': zoomAt(w / 2, h / 2, 1.5); break;
+      case '-': case '_': zoomAt(w / 2, h / 2, 1 / 1.5); break;
+      case 'ArrowLeft': st.cx -= d; clampC(); render(); break;
+      case 'ArrowRight': st.cx += d; clampC(); render(); break;
+      case 'ArrowUp': st.cy -= d; clampC(); render(); break;
+      case 'ArrowDown': st.cy += d; clampC(); render(); break;
+      case '0': case 'Home': home(); break;
+      case 'Escape': closeSel(); break;
+      default: return;
+    }
+    e.preventDefault();
+  });
+}
+
+(async () => {
+  try {
+    build(await loadData());
+    st.fit = fitS();
+    st.s = st.fit;
+    st.cx = st.meta.W / 2;
+    st.cy = st.meta.H / 2;
+    ui();
+    syncGroups();
+    setLayer(2);
+    msg.remove();
+    const ro = new ResizeObserver(() => {
+      const f = fitS();
+      st.s = st.s >= st.fit * 0.99 ? f : clampS(st.s);
+      st.fit = f;
+      clampC();
+      render();
+    });
+    ro.observe(box);
+  } catch (err) {
+    msg.textContent = 'Зургийн өгөгдлийг ачаалж чадсангүй: ' + (err && err.message ? err.message : String(err));
+  }
+})();
+}
+</script>
+</body>
+</html>
